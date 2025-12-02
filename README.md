@@ -6,7 +6,7 @@ Acceder a Docker:
 ```
 docker run -it --rm -v C:\dev\mi_workspace_ros:/root/ros_ws osrf/ros:humble-desktop
 ```
-# IMPORTANTE: Cambia "C:\dev\mi_workspace_ros" por la ruta real donde tengas el proyecto, el comando anterior es para mi caso
+*IMPORTANTE: Cambia "C:\dev\mi_workspace_ros" por la ruta real donde tengas el proyecto, el comando anterior es para mi caso*
 
 Compilar:
 ```
