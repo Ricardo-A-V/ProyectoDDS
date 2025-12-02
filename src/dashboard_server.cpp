@@ -21,7 +21,7 @@ void draw_dashboard()
 {
   std::cout << "\033[2J\033[H"; // Limpiar pantalla
   std::cout << "===================================================" << std::endl;
-  std::cout << "          PANEL DE CONTROL (PROFESIONAL)           " << std::endl;
+  std::cout << "                 PANEL DE CONTROL                  " << std::endl;
   std::cout << "===================================================" << std::endl;
   std::cout << " Elemento             | Tipo       | Estado Visual " << std::endl;
   std::cout << "----------------------|------------|---------------" << std::endl;
@@ -68,7 +68,7 @@ void handle_request(
 {
   // VALIDACIÓN: Asegurar que los valores son correctos para cada tipo
   int64_t final_value = request->state;
-  std::string msg = "OK";
+  std::string msg = "OK";   
 
   if (request->type == "switch") {
       // Si es interruptor, forzamos que sea 0 o 1
@@ -100,9 +100,9 @@ int main(int argc, char **argv)
 {
   rclcpp::init(argc, argv);
   
-  // Elementos por defecto para probar
-  ui_states["luz_principal"] = {"switch", 0};
-  ui_states["velocidad_motor"] = {"dial", 50};
+  // Elementos por defecto
+  ui_states["luces"] = {"switch", 0};
+  ui_states["volumen"] = {"dial", 50};
 
   std::shared_ptr<rclcpp::Node> node = rclcpp::Node::make_shared("dashboard_server");
   auto service = node->create_service<proyecto_dds::srv::ControlElement>("control_ui", &handle_request);
