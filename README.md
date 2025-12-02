@@ -53,7 +53,7 @@ source /root/ros_ws/install/local_setup.bash
 ros2 run proyecto_dds control_client <element> <type> <value>
 ```
 
-===========================================================================
+==========================================================================
 
 **Para utilizarlo junto con otras apps:**
 ```
