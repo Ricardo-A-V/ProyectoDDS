@@ -17,7 +17,6 @@ colcon build --packages-select proyecto_dds
 Terminal servidor:
 ```
 source /root/ros_ws/install/local_setup.bash
-
 ros2 run proyecto_dds dashboard_server
 ```
 
@@ -36,7 +35,8 @@ Crear puente:
 docker network create red_ros
 ```
 
-Acceder a docker y terminal servidor:
+Acceder a docker y terminal servidor:  
+*Es posible que Windows pida permiso de Firewall, pulsa "Permitir"*
 ```
 docker run -it --rm --net red_ros -p 9090:9090 ricardoav/proyecto_dds:v3
 ```
@@ -44,10 +44,12 @@ docker run -it --rm --net red_ros -p 9090:9090 ricardoav/proyecto_dds:v3
 Terminal cliente:
 ```
 docker run -it --rm --net red_ros ricardoav/proyecto_dds:v3 bash
-
+```
+```
 source /opt/ros/humble/setup.bash
 source /root/ros_ws/install/local_setup.bash
-
+```
+```
 ros2 run proyecto_dds control_client <element> <type> <value>
 ```
 
@@ -79,8 +81,8 @@ Parámetros:
 name (string): El identificador único (ej: "luz", "volumen")  
 type (string): Puede ser "switch" (interruptor) o "dial" (ruleta)  
 state (int):  
-  Si es switch: 1 (ON) o 0 (OFF)  
-  Si es dial: Un número del 0 al 100  
+- Si es switch: 1 (ON) o 0 (OFF)  
+- Si es dial: Un número del 0 al 100  
 
 El servidor debería responder con un JSON así si todo funciona correctamente:
 ```
