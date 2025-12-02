@@ -30,7 +30,7 @@ ros2 run proyecto_dds control_client <element> <type> <value>
 
 =======================================================================================
 
-**Otros usuarios:**
+**Otros usuarios:**  
 Crear puente:
 ```
 docker network create red_ros
@@ -58,7 +58,9 @@ ros2 run proyecto_dds control_client <element> <type> <value>
 docker run -it --rm -p 9090:9090 ricardoav/proyecto_dds:v3
 ```
 La aplicación debe conectarse mediante WebSockets a la siguiente dirección:
+```
 ws://localhost:9090
+```
 
 Para interactuar con el panel, la aplicación debe enviar mensajes JSON con el siguiente formato:
 ```
@@ -73,12 +75,12 @@ Para interactuar con el panel, la aplicación debe enviar mensajes JSON con el s
   }
 }
 ```
-Parámetros:
-name (string): El identificador único (ej: "luz", "volumen")
-type (string): Puede ser "switch" (interruptor) o "dial" (ruleta)
-state (int):
-  Si es switch: 1 (ON) o 0 (OFF)
-  Si es dial: Un número del 0 al 100
+Parámetros:  
+name (string): El identificador único (ej: "luz", "volumen")  
+type (string): Puede ser "switch" (interruptor) o "dial" (ruleta)  
+state (int):  
+  Si es switch: 1 (ON) o 0 (OFF)  
+  Si es dial: Un número del 0 al 100  
 
 El servidor debería responder con un JSON así si todo funciona correctamente:
 ```
