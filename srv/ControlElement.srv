@@ -1,6 +1,7 @@
 string name    # El nombre del elemento (ej: "boton1", "ruleta")
 string type    # El tipo del elemento (ej: "switch", "dial")
-int64 state    # El estado (ej: 0, 1, 50, 100)
+int64 int_value      # Para botones, selectores, ruletas (0-100)
+string text_value    # Para la pantalla de texto
 ---
 bool success   # Confirmación de que se ha recibido
 string message # Mensaje opcional (ej: "Estado actualizado")

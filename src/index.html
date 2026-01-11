@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Panel ROS 2</title>
+    <script src="https://cdn.jsdelivr.net/npm/eventemitter2@6.4.9/lib/eventemitter2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/roslib@1/build/roslib.min.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #222; color: white; text-align: center; padding: 20px; }
+        .container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 900px; margin: auto; }
+        .card { background: #333; padding: 20px; border-radius: 10px; border: 1px solid #444; }
+        h2 { margin-top: 0; color: #4CAF50; font-size: 18px; }
+        
+        /* Estilos de controles */
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; border-radius: 5px; border: none; width: 100%; margin-top: 10px; }
+        .btn-push { background: #e74c3c; color: white; }
+        .btn-push:active { background: #c0392b; transform: scale(0.98); }
+        
+        /* Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-switch { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider-switch:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider-switch { background-color: #2196F3; }
+        input:checked + .slider-switch:before { transform: translateX(26px); }
+
+        /* Sliders */
+        input[type=range] { width: 100%; }
+        
+        /* Select */
+        select { width: 100%; padding: 8px; border-radius: 5px; background: #555; color: white; border: none; }
+
+        /* Display */
+        #display-box { background: #000; color: #00ff00; font-family: monospace; padding: 10px; border-radius: 5px; border: 1px solid #555; min-height: 20px; }
+
+        .status { margin-top: 20px; font-size: 12px; color: #888; }
+    </style>
+</head>
+<body>
+
+    <h1>Panel de Control ROS 2</h1>
+    
+    <div class="container">
+
+        <div class="card">
+            <h2>Pulsador (Timbre)</h2>
+            <p>Mantener pulsado</p>
+            <button id="btn_timbre" class="btn-push" 
+                onmousedown="enviar('timbre', 'push_button', 1, '')" 
+                onmouseup="enviar('timbre', 'push_button', 0, '')">
+                🔔 TIMBRE
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Interruptor (Luz)</h2>
+            <label class="switch">
+                <input type="checkbox" id="chk_luz" onchange="cambiarLuz()">
+                <span class="slider-switch"></span>
+            </label>
+            <p id="lbl_luz">OFF</p>
+        </div>
+
+        <div class="card">
+            <h2>Selector (Aire)</h2>
+            <select id="sel_modo" onchange="cambiarSelector()">
+                <option value="0">❄️ Frío</option>
+                <option value="1">🔥 Calor</option>
+                <option value="2">💨 Ventilador</option>
+            </select>
+        </div>
+
+        <div class="card">
+            <h2>Ruleta (Volumen)</h2>
+            <input type="range" min="0" max="100" value="50" id="rng_volumen" onchange="cambiarRuleta()">
+            <p>Valor: <span id="val_volumen">50</span>%</p>
+        </div>
+
+        <div class="card">
+            <h2>Slider (Brillo)</h2>
+            <input type="range" min="0" max="100" value="75" id="rng_brillo" onchange="cambiarSlider()">
+            <p>Valor: <span id="val_brillo">75</span>%</p>
+        </div>
+
+        <div class="card">
+            <h2>Pantalla Texto</h2>
+            <div id="display-box">Sistema Listo</div>
+            <div style="margin-top:10px;">
+                <input type="text" id="txt_input" placeholder="Escribe algo..." style="width:60%">
+                <button style="width:30%; padding:5px;" onclick="enviarTexto()">Enviar</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="status" id="status">Desconectado...</div>
+
+    <script type="text/javascript">
+        // ---------------- CONFIGURACIÓN ROS ----------------
+        var ros = new ROSLIB.Ros({
+            url : 'ws://localhost:9090' // Puerto del Docker
+        });
+
+        ros.on('connection', function() {
+            document.getElementById("status").innerHTML = "🟢 Conectado al Websocket";
+            document.getElementById("status").style.color = "#4CAF50";
+        });
+
+        ros.on('error', function(error) {
+            document.getElementById("status").innerHTML = "🔴 Error de conexión";
+        });
+
+        // Cliente para ENVIAR órdenes (Servicio)
+        var clienteControl = new ROSLIB.Service({
+            ros : ros,
+            name : '/control_ui',
+            serviceType : 'proyecto_dds/srv/ControlElement'
+        });
+
+        // Suscriptor para RECIBIR actualizaciones (Topic Publisher)
+        var listener = new ROSLIB.Topic({
+            ros : ros,
+            name : '/gui_updates',
+            messageType : 'proyecto_dds/msg/ElementState'
+        });
+
+        // Cuando llega un mensaje del servidor (Publisher), actualizamos la web
+        listener.subscribe(function(message) {
+            console.log('Recibido update:', message);
+            
+            // Actualizar visualmente según el nombre del elemento
+            if(message.name === 'luz') {
+                document.getElementById('chk_luz').checked = (message.int_value === 1);
+                document.getElementById('lbl_luz').innerText = (message.int_value === 1) ? "ON" : "OFF";
+            }
+            if(message.name === 'volumen') {
+                document.getElementById('rng_volumen').value = message.int_value;
+                document.getElementById('val_volumen').innerText = message.int_value;
+            }
+            if(message.name === 'brillo') {
+                document.getElementById('rng_brillo').value = message.int_value;
+                document.getElementById('val_brillo').innerText = message.int_value;
+            }
+            if(message.name === 'mensajes') {
+                document.getElementById('display-box').innerText = message.text_value;
+            }
+            if(message.name === 'aire') {
+                document.getElementById('sel_modo').value = message.int_value;
+            }
+            if(message.name === 'timbre') {
+                var btn = document.getElementById('btn_timbre');
+                if(message.int_value === 1) {
+                    btn.style.backgroundColor = "#c0392b";
+                    btn.style.transform = "scale(0.98)";
+                } else {
+                    btn.style.backgroundColor = "#e74c3c";
+                    btn.style.transform = "scale(1)";
+                }
+            }
+        });
+
+        // ---------------- FUNCIONES DE ENVÍO ----------------
+
+        // Función genérica para llamar al servicio
+        function enviar(nombre, tipo, valorInt, valorTexto) {
+            var request = new ROSLIB.ServiceRequest({
+                name : nombre,
+                type : tipo,
+                int_value : parseInt(valorInt),
+                text_value : valorTexto
+            });
+
+            clienteControl.callService(request, function(result) {
+                console.log("Comando enviado OK");
+            });
+        }
+
+        // Funciones específicas para cada elemento
+        function cambiarLuz() {
+            var estado = document.getElementById('chk_luz').checked ? 1 : 0;
+            document.getElementById('lbl_luz').innerText = estado ? "ON" : "OFF";
+            enviar('luz', 'toggle_button', estado, '');
+        }
+
+        function cambiarSelector() {
+            var val = document.getElementById('sel_modo').value;
+            enviar('aire', 'selector', val, '');
+        }
+
+        function cambiarRuleta() {
+            var val = document.getElementById('rng_volumen').value;
+            document.getElementById('val_volumen').innerText = val;
+            enviar('volumen', 'dial', val, '');
+        }
+
+        function cambiarSlider() {
+            var val = document.getElementById('rng_brillo').value;
+            document.getElementById('val_brillo').innerText = val;
+            enviar('brillo', 'slider', val, '');
+        }
+
+        function enviarTexto() {
+            var texto = document.getElementById('txt_input').value;
+            enviar('mensajes', 'display', 0, texto);
+        }
+
+    </script>
+</body>
+</html>

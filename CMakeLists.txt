@@ -14,6 +14,7 @@ find_package(std_msgs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/ControlElement.srv"
+  "msg/ElementState.msg"
 )
 
 if(BUILD_TESTING)
@@ -28,6 +29,7 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
+ament_export_dependencies(rosidl_default_runtime)
 ament_package()
 
 # Publicador
