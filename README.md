@@ -183,7 +183,7 @@ Esta versión (`v10_final`) descarga todo lo necesario y arranca el servidor aut
 1. Abre tu terminal (PowerShell o CMD).
 2. Ejecuta el siguiente comando:
 ```powershell
-docker run -it --rm -p 9090:9090 ricardoav/proyecto_dds:v10_final
+docker run -it --rm -p 9090:9090 ricardoav/proyecto_dds:v10
 
 ```
 
