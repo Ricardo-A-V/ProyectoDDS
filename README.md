@@ -99,6 +99,51 @@ Una vez que el paso 4 anterior esté mostrando la tabla de estado en la terminal
 Cualquier cambio que hagas en la web se reflejará en la terminal, y cualquier comando enviado por terminal actualizará la web automáticamente.
 
 ---
+Aquí tienes el bloque de texto exacto para añadir a tu `README.md`. Te recomiendo ponerlo justo después de la sección **"Pasos de Arranque Manual"** y antes de **"Interfaz Web"**.
+
+---
+
+### Cómo abrir una Terminal Cliente (Simultánea)
+
+Si ya tienes el servidor corriendo en una terminal y quieres enviar comandos manuales (como encender luces o mover diales) desde otra terminal distinta, sigue estos pasos:
+
+1. **Abre una nueva ventana** de PowerShell o CMD (sin cerrar la del servidor).
+2. **Busca el ID de tu contenedor:**
+```powershell
+docker ps
+
+```
+
+
+*(Copia los primeros caracteres del CONTAINER ID, ej: `a1b2c3d4`).*
+3. **Entra en el contenedor:**
+Sustituye `<ID>` por el código que copiaste.
+```powershell
+docker exec -it <ID> bash
+
+```
+
+
+4. **Carga el entorno (¡Importante!):**
+Al entrar en una terminal nueva, ROS 2 no está activado. Ejecuta esto para evitar el error `command not found`:
+```bash
+source /opt/ros/humble/setup.bash && source /root/ros_ws/install/local_setup.bash
+
+```
+
+
+5. **Ejecuta el cliente:**
+```bash
+# Sintaxis: ros2 run proyecto_dds control_client <nombre> <tipo> <valor>
+
+# Ejemplo: Encender la luz
+ros2 run proyecto_dds control_client luz toggle_button 1
+
+# Ejemplo: Mover el volumen al 50%
+ros2 run proyecto_dds control_client volumen dial 50
+
+```
+---
 
 ## API para Integraciones (WebSockets)
 
