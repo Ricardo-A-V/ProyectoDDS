@@ -99,9 +99,6 @@ Una vez que el paso 4 anterior esté mostrando la tabla de estado en la terminal
 Cualquier cambio que hagas en la web se reflejará en la terminal, y cualquier comando enviado por terminal actualizará la web automáticamente.
 
 ---
-Aquí tienes el bloque de texto exacto para añadir a tu `README.md`. Te recomiendo ponerlo justo después de la sección **"Pasos de Arranque Manual"** y antes de **"Interfaz Web"**.
-
----
 
 ### Cómo abrir una Terminal Cliente (Simultánea)
 
