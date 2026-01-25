@@ -187,9 +187,6 @@ docker run -it --rm -p 9090:9090 ricardoav/proyecto_dds:v10_final
 
 ```
 
-
 3. Espera unos segundos hasta que veas una tabla negra en la terminal indicando que el sistema está listo.
 4. Abre el archivo `index.html` en tu navegador. **¡Listo!**
 
-
-```
