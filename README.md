@@ -17,46 +17,34 @@ Sistema de control y monitorización de cabina de helicóptero distribuido, basa
 
 ### Opción A: Desarrollador (Código en vivo)
 
-Utiliza esta opción si vas a modificar el código C++ y quieres compilar los cambios sin reconstruir la imagen.
+Utiliza esta opción si tienes el código en tu ordenador (en la carpeta `C:\dev\mi_workspace_ros`) y quieres modificarlo y compilarlo sin crear imágenes nuevas.
 
-1. **Acceder a Docker (Montando volúmenes):**
-*Ejecuta esto desde la carpeta raíz de tu proyecto en Windows (PowerShell).*
+**1. Acceder a Docker:**
+Ejecuta este comando exacto en PowerShell:
+
 ```powershell
-docker run -it --rm -p 9090:9090 -v ${PWD}/src:/root/ros_ws/src osrf/ros:humble-desktop
+docker run -it --rm -p 9090:9090 -v C:\dev\mi_workspace_ros:/root/ros_ws osrf/ros:humble-desktop
 
 ```
 
+**2. Instalar dependencias (¡Obligatorio!):**
+Como estás usando una imagen base limpia, debes instalar el puente web antes de nada. Ejecuta esto dentro del Docker:
 
-*(Nota: Si usas esta imagen base, tendrás que instalar `ros-humble-rosbridge-suite` manualmente dentro con `apt-get` antes de empezar).*
-2. **Compilar:**
+```bash
+apt-get update && apt-get install -y ros-humble-rosbridge-suite
+
+```
+
+**3. Compilar el proyecto:**
+
 ```bash
 cd /root/ros_ws
 colcon build --packages-select proyecto_dds
 
 ```
 
-
-
----
-
-### Opción B: Ejecución Rápida (Imagen Local)
-
-Utiliza esta opción para empaquetar tu configuración actual y ejecutarla limpiamente (recomendado para demostrar el proyecto a otros).
-
-1. **Construir la imagen local:**
-*Desde la carpeta donde está tu Dockerfile:*
-```powershell
-docker build -t mi_pr .
-
-```
-
-
-2. **Acceder al contenedor:**
-```powershell
-docker run -it --rm -p 9090:9090 mi_pr bash
-
-```
-
+**4. Ejecutar:**
+Una vez compilado, sigue los pasos de la sección **"Pasos de Arranque Manual"** (cargar entorno, lanzar rosbridge y lanzar servidor).
 
 
 ---
@@ -175,7 +163,7 @@ Para que tu interfaz reaccione a cambios externos, debes suscribirte al tópico 
 ```
 ---
 
-### Opción C: Usuario Final (Ejecución Automática)
+### Opción B: Usuario Final (Ejecución Automática)
 
 **Utiliza esta opción si solo quieres probar la aplicación sin configurar nada.**
 Esta versión (`v10_final`) descarga todo lo necesario y arranca el servidor automáticamente.
