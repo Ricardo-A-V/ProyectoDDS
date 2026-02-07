@@ -46,15 +46,64 @@ colcon build --packages-select proyecto_dds
 **4. Ejecutar:**
 Una vez compilado, sigue los pasos de la sección **"Pasos de Arranque Manual"** (cargar entorno, lanzar rosbridge y lanzar servidor).
 
+---
+
+### Opción B: Usuario Final (Ejecución Automática)
+
+**Utiliza esta opción si solo quieres probar la aplicación sin configurar nada.**
+Esta versión (`v10`) descarga todo lo necesario y arranca el servidor.
+
+1. Abre tu terminal (PowerShell o CMD).
+2. Ejecuta el siguiente comando:
+
+```powershell
+docker run -it --rm -p 9090:9090 ricardoav/proyecto_dds:v10
+
+```
+
+3. Espera unos segundos hasta que veas una tabla negra en la terminal indicando que el sistema está listo.
+4. Abre el archivo `index.html` en tu navegador. **¡Listo!**
 
 ---
 
-## Pasos de Arranque (Dentro del Docker)
+## 🌍 Conexión Remota desde Internet (Ngrok)
 
-Una vez dentro de la terminal del contenedor (sea opción A o B), sigue estrictamente este orden para iniciar los servicios:
+Si quieres utilizar la aplicación con un amigo que está en **otra casa** (diferente red WiFi) sin configurar routers, utiliza este método.
 
-**1. Limpieza preventiva (Opcional pero recomendado):**
-Evita errores de "Address already in use" si has reiniciado el contenedor rápido.
+### ROL 1: El Anfitrión (TÚ)
+
+Eres quien ejecuta el "cerebro" del sistema.
+
+1. **Arranca Docker:** Utiliza la **Opción B** anterior (asegurando el `-p 9090:9090`).
+2. **Arranca Ngrok:** Abre una segunda terminal donde tengas `ngrok.exe` y ejecuta:
+```powershell
+.\ngrok tcp 9090
+
+```
+
+
+3. **Comparte la dirección:** Copia la dirección de reenvío que te da Ngrok (ej: `0.tcp.eu.ngrok.io:15899`) y envíasela a tu amigo.
+
+### ROL 2: El Invitado (TU AMIGO)
+
+Solo necesita el navegador, no necesita instalar nada.
+
+1. **Recibir archivo:** Debe tener el archivo `index.html` en su ordenador.
+2. **Conectar:**
+* Abre el `index.html`.
+* Cuando pida la dirección, pega la que le envió el anfitrión.
+* **IMPORTANTE:** Cambiar el inicio `tcp://` por `ws://`.
+* *Ejemplo correcto:* `ws://0.tcp.eu.ngrok.io:15899`
+
+
+
+---
+
+## Pasos de Arranque Manual (Solo Opción A)
+
+Si usas la Opción A (Desarrollador), sigue estrictamente este orden dentro del Docker:
+
+**1. Limpieza preventiva:**
 
 ```bash
 pkill -f rosbridge; pkill -f dashboard_server
@@ -62,7 +111,6 @@ pkill -f rosbridge; pkill -f dashboard_server
 ```
 
 **2. Cargar entorno (CRUCIAL):**
-Carga las definiciones de mensajes para que Python y C++ se entiendan.
 
 ```bash
 source /root/ros_ws/install/local_setup.bash
@@ -70,7 +118,6 @@ source /root/ros_ws/install/local_setup.bash
 ```
 
 **3. Iniciar el Puente Web (Rosbridge):**
-Este comando conecta la web con ROS 2. Se ejecuta en segundo plano (`&`).
 
 ```bash
 ros2 launch rosbridge_server rosbridge_websocket_launch.xml &
@@ -90,7 +137,7 @@ ros2 run proyecto_dds dashboard_server
 
 ## Interfaz Web
 
-Una vez que el paso 4 anterior esté mostrando la tabla de estado en la terminal:
+Una vez que el sistema esté corriendo:
 
 1. Localiza el archivo `index.html` en tu ordenador.
 2. Haz doble clic para abrirlo en tu navegador (Chrome/Edge/Firefox).
@@ -102,37 +149,35 @@ Cualquier cambio que hagas en la web se reflejará en la terminal, y cualquier c
 
 ### Cómo abrir una Terminal Cliente (Simultánea)
 
-Si ya tienes el servidor corriendo en una terminal y quieres enviar comandos manuales (como encender luces o mover diales) desde otra terminal distinta, sigue estos pasos:
+Si ya tienes el servidor corriendo en una terminal y quieres enviar comandos manuales (como encender luces o mover diales) desde otra terminal distinta en tu mismo PC:
 
 1. **Abre una nueva ventana** de PowerShell o CMD (sin cerrar la del servidor).
 2. **Busca el ID de tu contenedor:**
+
 ```powershell
 docker ps
 
 ```
 
-
 *(Copia los primeros caracteres del CONTAINER ID, ej: `a1b2c3d4`).*
+
 3. **Entra en el contenedor:**
-Sustituye `<ID>` por el código que copiaste.
+
 ```powershell
 docker exec -it <ID> bash
 
 ```
 
-
 4. **Carga el entorno (¡Importante!):**
-Al entrar en una terminal nueva, ROS 2 no está activado. Ejecuta esto para evitar el error `command not found`:
+
 ```bash
 source /opt/ros/humble/setup.bash && source /root/ros_ws/install/local_setup.bash
 
 ```
 
-
 5. **Ejecuta el cliente:**
-```bash
-# Sintaxis: ros2 run proyecto_dds control_client <nombre> <tipo> <valor>
 
+```bash
 # Ejemplo: Encender la luz
 ros2 run proyecto_dds control_client luz toggle_button 1
 
@@ -140,13 +185,14 @@ ros2 run proyecto_dds control_client luz toggle_button 1
 ros2 run proyecto_dds control_client volumen dial 50
 
 ```
+
 ---
 
 ## API para Integraciones (WebSockets)
 
 Si deseas conectar otra aplicación externa a este sistema, utiliza los siguientes parámetros de conexión.
 
-**Endpoint:** `ws://localhost:9090`
+**Endpoint Local:** `ws://localhost:9090`
 
 ### 1. Enviar Comandos (Control -> Robot)
 
@@ -203,20 +249,3 @@ Para que tu interfaz reaccione a cambios externos, debes suscribirte al tópico 
 }
 
 ```
----
-
-### Opción B: Usuario Final (Ejecución Automática)
-
-**Utiliza esta opción si solo quieres probar la aplicación sin configurar nada.**
-Esta versión (`v10_final`) descarga todo lo necesario y arranca el servidor automáticamente.
-
-1. Abre tu terminal (PowerShell o CMD).
-2. Ejecuta el siguiente comando:
-```powershell
-docker run -it --rm -p 9090:9090 ricardoav/proyecto_dds:v10
-
-```
-
-3. Espera unos segundos hasta que veas una tabla negra en la terminal indicando que el sistema está listo.
-4. Abre el archivo `index.html` en tu navegador. **¡Listo!**
-
