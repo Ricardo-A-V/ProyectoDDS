@@ -98,8 +98,18 @@
 
     <script type="text/javascript">
         // ---------------- CONFIGURACIÓN ROS ----------------
+        // Preguntar la dirección al usuario
+        var defaultURL = localStorage.getItem('ros_url') || 'ws://localhost:9090';
+        var inputURL = prompt("Introduce la dirección del Servidor (ej: ws://0.tcp.eu.ngrok.io:12345):", defaultURL);
+
+        // Guardar para la próxima vez
+        if (inputURL) {
+            localStorage.setItem('ros_url', inputURL);
+        }
+
+        // Conectar
         var ros = new ROSLIB.Ros({
-            url : 'ws://localhost:9090' // Puerto del Docker
+            url : inputURL
         });
 
         ros.on('connection', function() {
