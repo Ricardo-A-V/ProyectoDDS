@@ -7,6 +7,7 @@
 #include <string>
 #include <iostream>
 #include <iomanip>
+#include <fstream>
 
 // Estructura de datos interna
 struct ElementData {
@@ -17,8 +18,38 @@ struct ElementData {
 
 std::map<std::string, ElementData> ui_states;
 
-// Variable global para el Publisher (para simplificar este ejemplo)
+// Variable global para el Publisher
 rclcpp::Publisher<proyecto_dds::msg::ElementState>::SharedPtr publisher_;
+
+// --- ESCRIBIR TEXTO LIMPIO ---
+void guardar_estado_limpio() {
+    // Lo guardamos como .txt porque ya no es formato JSON
+    std::ofstream archivo("/root/ros_ws/estado.txt");
+    
+    if (archivo.is_open()) {
+        // Recorremos todos los elementos
+        for (auto const& [name, data] : ui_states) {
+            
+            // Escribimos el nombre de la variable y los dos puntos
+            archivo << name << ": ";
+            
+            // Si es texto, imprimimos el texto directamente (sin comillas)
+            if (data.type == "display") {
+                archivo << data.text_val;
+            } else {
+                // Si es número, imprimimos el número
+                archivo << data.int_val;
+            }
+            
+            // Salto de línea al final de cada variable
+            archivo << "\n";
+        }
+        
+        archivo.close();
+    } else {
+        std::cerr << "Error: No se pudo abrir el archivo de estado." << std::endl;
+    }
+}
 
 // --- FUNCIONES DE DIBUJO ---
 void draw_bar(int value, char symbol) {
@@ -47,7 +78,7 @@ void draw_dashboard() {
 
       if (data.type == "push_button") {
           if (data.int_val == 1) std::cout << "\033[1;42m[ PRESIONADO ]\033[0m"; 
-          else                   std::cout << "[    libre   ]";
+          else                   std::cout << "[   libre    ]";
       } else if (data.type == "toggle_button") {
           if (data.int_val == 1) std::cout << "\033[1;32m(ON)\033[0m";
           else                   std::cout << "\033[1;31m(OFF)\033[0m";
@@ -84,21 +115,23 @@ void handle_request(
   
   ui_states[request->name] = data;
 
-  // 2. Responder al cliente que pidió el cambio
+  // 2. Responder al cliente
   response->success = true;
   response->message = "OK";
   
-  // 3. Redibujar
+  // 3. Redibujar interfaz de consola
   draw_dashboard();
 
-  // 4. PUBLICAR EL CAMBIO (AVISAR AL MUNDO)
+  // 4. Actualizar el archivo en el disco duro
+  guardar_estado_limpio();
+
+  // 5. PUBLICAR EL CAMBIO
   auto message = proyecto_dds::msg::ElementState();
   message.name = request->name;
   message.type = data.type;
   message.int_value = data.int_val;
   message.text_value = data.text_val;
 
-  // Publicamos en el topic "gui_updates"
   publisher_->publish(message);
 }
 
@@ -108,10 +141,7 @@ int main(int argc, char **argv)
   
   std::shared_ptr<rclcpp::Node> node = rclcpp::Node::make_shared("dashboard_server");
   
-  // Crear Servicio
   auto service = node->create_service<proyecto_dds::srv::ControlElement>("control_ui", &handle_request);
-
-  // Crear Publisher (Topic: "gui_updates", Cola: 10 mensajes)
   publisher_ = node->create_publisher<proyecto_dds::msg::ElementState>("gui_updates", 10);
 
   // Datos iniciales
@@ -121,7 +151,11 @@ int main(int argc, char **argv)
   ui_states["volumen"] = {"dial", 50, ""};
   ui_states["brillo"] = {"slider", 75, ""};
   ui_states["mensajes"] = {"display", 0, "Sistema Listo"};
+  
   draw_dashboard();
+  
+  // Generamos el archivo inicial nada más arrancar
+  guardar_estado_limpio();
 
   rclcpp::spin(node);
   rclcpp::shutdown();

@@ -32,6 +32,62 @@
         
         /* Select */
         select { width: 100%; padding: 8px; border-radius: 5px; background: #555; color: white; border: none; }
+        /* Estilos para el Selector de Aire con Imagen */
+        /* Estilos para el Selector de Aire con Imagen */
+        .selector-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px; /* Un poco más de espacio */
+            margin-top: 15px;
+        }
+        .selector-img {
+            width: 200px; /* ¡2.5 veces más grande! (antes 80px) */
+            cursor: pointer;
+            /* Le quitamos el efecto de "hundirse" al hacer clic para tener más precisión */
+        }
+        .selector-labels {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around; /* Reparte el espacio verticalmente */
+            height: 180px; /* Altura similar a la imagen para que queden alineados */
+            text-align: left;
+            font-size: 18px; /* Letra un poco más grande */
+            font-weight: bold;
+            color: #777;
+        }
+        /* Estilos para el Selector de Aire con Imagen */
+        .selector-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+        .selector-img {
+            width: 100px;
+            cursor: pointer;
+        }
+        .selector-labels {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around; 
+            height: 100px; 
+            font-size: 18px;
+            font-weight: bold;
+            color: #777;
+        }
+        
+        /* Estilos para la fila del LED + Texto */
+        .fila-led {
+            display: flex;
+            align-items: center;
+            gap: 10px; /* Espacio entre el LED y la palabra */
+        }
+        .led-img {
+            width: 25px; /* Ajusta este valor si tus LEDs son muy grandes o pequeños */
+            height: 25px;
+        }
 
         /* Display */
         #display-box { background: #000; color: #00ff00; font-family: monospace; padding: 10px; border-radius: 5px; border: 1px solid #555; min-height: 20px; }
@@ -70,11 +126,26 @@
 
         <div class="card">
             <h2>Selector (Aire)</h2>
-            <select id="sel_modo" onchange="cambiarSelector()">
-                <option value="0">❄️ Frío</option>
-                <option value="1">🔥 Calor</option>
-                <option value="2">💨 Ventilador</option>
-            </select>
+            <div class="selector-container">
+                <img id="img_aire" class="selector-img" src="img/switch0.png" onclick="calcularPosicionAire(event)" alt="Interruptor Aire">
+                
+                <div class="selector-labels">
+                    <div class="fila-led">
+                        <img id="led_aire_0" class="led-img" src="img/led1.png">
+                        <span>Calor</span>
+                    </div>
+                    
+                    <div class="fila-led">
+                        <img id="led_aire_1" class="led-img" src="img/led0.png">
+                        <span>Frío</span>
+                    </div>
+                    
+                    <div class="fila-led">
+                        <img id="led_aire_2" class="led-img" src="img/led0.png">
+                        <span>Ventilador</span>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="card">
@@ -189,7 +260,7 @@
                 document.getElementById('display-box').innerText = message.text_value;
             }
             if(message.name === 'aire') {
-                document.getElementById('sel_modo').value = message.int_value;
+                actualizarInterfazAire(message.int_value);
             }
             if(message.name === 'timbre') {
                 var btn = document.getElementById('btn_timbre');
@@ -223,9 +294,51 @@
             enviar('luz', 'toggle_button', estado, '');
         }
 
-        function cambiarSelector() {
-            var val = document.getElementById('sel_modo').value;
-            enviar('aire', 'selector', val, '');
+        // Variable para recordar en qué posición está el interruptor
+        var estadoAire = 0; 
+
+        var estadoAire = 0; 
+
+        // 1. Función que detecta DÓNDE se ha hecho clic en la imagen
+        function calcularPosicionAire(event) {
+            var imagen = event.target;
+            var alturaTotal = imagen.clientHeight; // Altura real de la imagen en pantalla
+            var clickY = event.offsetY; // Coordenada vertical del clic dentro de la imagen
+
+            var tercio = alturaTotal / 3; // Dividimos la imagen en 3 partes iguales
+            var nuevoEstado = 0;
+
+            if (clickY < tercio) {
+                nuevoEstado = 0; // Clic en el tercio superior (Calor)
+            } else if (clickY < tercio * 2) {
+                nuevoEstado = 1; // Clic en el tercio central (Frío)
+            } else {
+                nuevoEstado = 2; // Clic en el tercio inferior (Ventilador)
+            }
+
+            // Si ha tocado una posición diferente a la actual, cambiamos todo
+            if (nuevoEstado !== estadoAire) {
+                actualizarInterfazAire(nuevoEstado);
+                enviar('aire', 'selector', nuevoEstado, ''); // Enviamos a ROS
+            }
+        }
+
+        // Función que solo cambia las imágenes (útil para cuando recibes de ROS)
+        function actualizarInterfazAire(nuevoEstado) {
+            estadoAire = nuevoEstado;
+            
+            // 1. Actualiza la imagen del interruptor grande
+            document.getElementById('img_aire').src = 'img/switch' + estadoAire + '.png';
+
+            // 2. Apaga todos los LEDs y enciende solo el correcto
+            for (var i = 0; i <= 2; i++) {
+                var led = document.getElementById('led_aire_' + i);
+                if (i === estadoAire) {
+                    led.src = 'img/led1.png'; // Estado Encendido
+                } else {
+                    led.src = 'img/led0.png'; // Estado Apagado
+                }
+            }
         }
 
         function cambiarRuleta() {
