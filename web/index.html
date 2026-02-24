@@ -89,6 +89,35 @@
             height: 25px;
         }
 
+        /* --- ESTILOS DEL VELOCÍMETRO --- */
+        .gauge-container {
+            position: relative; /* Necesario para que lo de dentro se posicione respecto a esto */
+            width: 200px;  /* AJUSTA ESTO: Ancho real de tu imagen de fondo vspeed.png */
+            height: auto;
+            margin: 20px auto; /* Centrado horizontalmente */
+        }
+
+        .gauge-bg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .gauge-needle {
+            position: absolute; /* Se sale del flujo normal y flota encima */
+            top: 0;
+            left: 0;
+            width: 100%; /* Asume que la imagen de la aguja tiene el mismo tamaño de lienzo que el fondo */
+            height: auto;
+            /* Esto suaviza el movimiento de rotación */
+            transition: transform 0.3s ease-out; 
+            
+            /* IMPORTANTE: PUNTO DE PIVOTE */
+            /* Por defecto rota sobre el centro (50% 50%). */
+            /* Si tu aguja debe rotar desde su base inferior, descomenta la línea siguiente: */
+            /* transform-origin: bottom center; */
+        }
+
         /* Display */
         #display-box { background: #000; color: #00ff00; font-family: monospace; padding: 10px; border-radius: 5px; border: 1px solid #555; min-height: 20px; }
 
@@ -149,9 +178,16 @@
         </div>
 
         <div class="card">
-            <h2>Ruleta (Volumen)</h2>
-            <input type="range" min="0" max="100" value="50" id="rng_volumen" onchange="cambiarRuleta()">
-            <p>Valor: <span id="val_volumen">50</span>%</p>
+            <h2>Ruleta (Volumen) -> Test Velocidad</h2>
+            <input type="range" min="0" max="100" value="50" id="rng_volumen" 
+                   oninput="animarVelocimetro()" 
+                   onchange="enviarVolumenROS()">
+            <p>Valor slider: <span id="val_volumen">50</span>%</p>
+
+            <div class="gauge-container">
+                <img src="img/vspeed.png" class="gauge-bg" alt="Fondo Velocímetro">
+                <img id="img_aguja_velocidad" src="img/vspeedhandle.png" class="gauge-needle" alt="Aguja">
+            </div>
         </div>
 
         <div class="card">
@@ -341,10 +377,25 @@
             }
         }
 
-        function cambiarRuleta() {
+        // 1. Se ejecuta EN TIEMPO REAL mientras arrastras el ratón (Visual)
+        function animarVelocimetro() {
             var val = document.getElementById('rng_volumen').value;
+            
+            // Actualizamos el texto
             document.getElementById('val_volumen').innerText = val;
+            
+            // Calculamos el ángulo y movemos la aguja
+            var angulo = (val / 100) * 360;
+            document.getElementById('img_aguja_velocidad').style.transform = 'rotate(' + angulo + 'deg)';
+        }
+
+        // 2. Se ejecuta SOLO AL SOLTAR el ratón (Comunicación con ROS)
+        function enviarVolumenROS() {
+            var val = document.getElementById('rng_volumen').value;
+            
+            // Enviamos el valor definitivo al servidor C++
             enviar('volumen', 'dial', val, '');
+            console.log("Valor final enviado a ROS: " + val);
         }
 
         function cambiarSlider() {
