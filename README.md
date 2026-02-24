@@ -66,11 +66,41 @@ docker run -it --rm -p 9090:9090 ricardoav/proyecto_dds:v10
 
 ---
 
-## 🌍 Conexión Remota desde Internet (Ngrok)
+## Conexión en Red Local (Mismo WiFi / LAN)
 
-Si quieres utilizar la aplicación con un amigo que está en **otra casa** (diferente red WiFi) sin configurar routers, utiliza este método.
+Utiliza este método si quieres controlar el sistema desde **otro ordenador, móvil o tablet** que esté conectado a la **misma red WiFi** o router que el ordenador principal. Es la conexión más rápida y no requiere programas externos.
 
-### ROL 1: El Anfitrión (TÚ)
+### ROL 1: El Anfitrión
+
+1. **Averigua tu IP Local:**
+   * Abre PowerShell y escribe `ipconfig`.
+   * Busca la línea que dice **Dirección IPv4** (suele empezar por `192.168.X.X` o `10.0.X.X`). Anota ese número.
+2. **Arranca Docker:** Utiliza la **Opción B** (o la A) asegurándote de que el puerto está expuesto (`-p 9090:9090`).
+3. **⚠️ IMPORTANTE - El Firewall:** Windows bloquea las conexiones entrantes por defecto. Debes abrir el puerto:
+   * Busca en Windows: *Firewall de Windows Defender con seguridad avanzada*.
+   * Ve a *Reglas de entrada* -> *Nueva regla...* -> *Puerto*.
+   * Elige **TCP** y escribe el puerto **9090**.
+   * Dale a *Permitir la conexión*, ponle un nombre (ej: "ROS2 Web") y finaliza.
+
+### ROL 2: El Invitado
+Solo necesita un navegador web y estar conectado al mismo WiFi.
+
+1. **Recibir archivo:** Debe tener el archivo `index.html` (y la carpeta `web` con las imágenes) en su dispositivo.
+2. **Conectar:**
+   * Abre el `index.html` en el navegador. (Inicialmente dará error porque buscará su propio localhost).
+   * Pulsa el botón superior izquierdo **"📡 Cambiar IP"**.
+   * Escribe la IP del anfitrión seguida del puerto 9090 usando el protocolo `ws://`.
+   * *Ejemplo exacto:* `ws://192.168.1.35:9090`
+
+Si el indicador cambia a **🟢 Conectado**, la conexión directa se ha establecido con éxito.
+
+---
+
+## Conexión Remota desde Internet (Ngrok)
+
+Si quieres utilizar la aplicación con alguien que está en otra ubicación (diferente red WiFi) sin configurar routers, utiliza este método.
+
+### ROL 1: El Anfitrión
 
 Eres quien ejecuta el "cerebro" del sistema.
 
@@ -82,16 +112,16 @@ Eres quien ejecuta el "cerebro" del sistema.
 ```
 
 
-3. **Comparte la dirección:** Copia la dirección de reenvío que te da Ngrok (ej: `0.tcp.eu.ngrok.io:15899`) y envíasela a tu amigo.
+3. **Comparte la dirección:** Copia la dirección de reenvío que te da Ngrok (ej: `0.tcp.eu.ngrok.io:15899`) y envíasela al otro usuario.
 
-### ROL 2: El Invitado (TU AMIGO)
+### ROL 2: El Invitado
 
 Solo necesita el navegador, no necesita instalar nada.
 
 1. **Recibir archivo:** Debe tener el archivo `index.html` en su ordenador.
 2. **Conectar:**
 * Abre el `index.html`.
-* Cuando pida la dirección, pega la que le envió el anfitrión.
+* Haz clic en "Cambiar IP" en la esquina superior izquierda y pega la que dirección enviada por el anfitrión.
 * **IMPORTANTE:** Cambiar el inicio `tcp://` por `ws://`.
 * *Ejemplo correcto:* `ws://0.tcp.eu.ngrok.io:15899`
 
