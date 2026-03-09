@@ -1,9 +1,7 @@
 ---
-
 # DDSProject - Sistema de Instrumentación Virtual ROS 2
 
 Sistema de control y monitorización de cabina de helicóptero distribuido, basado en **ROS 2 Humble** y **Fast DDS**. El proyecto incluye un servidor de estado (C++), un cliente de terminal (C++) y una interfaz web moderna (HTML/JS) conectada mediante WebSockets.
-
 ---
 
 ## Ejecución del Programa
@@ -25,6 +23,10 @@ Ejecuta este comando exacto en PowerShell:
 ```powershell
 docker run -it --rm -p 9090:9090 -v C:\dev\mi_workspace_ros:/root/ros_ws osrf/ros:humble-desktop
 
+```
+
+```powershell
+docker run -it --rm -p 9090:9090 -v C:\Users\MSI\Desktop\Archivos\Uni\Cuarto\Indra\mi_workspace_ros:/root/ros_ws osrf/ros:humble-desktop
 ```
 
 **2. Instalar dependencias (¡Obligatorio!):**
@@ -73,24 +75,25 @@ Utiliza este método si quieres controlar el sistema desde **otro ordenador, mó
 ### ROL 1: El Anfitrión
 
 1. **Averigua tu IP Local:**
-   * Abre PowerShell y escribe `ipconfig`.
-   * Busca la línea que dice **Dirección IPv4** (suele empezar por `192.168.X.X` o `10.0.X.X`). Anota ese número.
+   - Abre PowerShell y escribe `ipconfig`.
+   - Busca la línea que dice **Dirección IPv4** (suele empezar por `192.168.X.X` o `10.0.X.X`). Anota ese número.
 2. **Arranca Docker:** Utiliza la **Opción B** (o la A) asegurándote de que el puerto está expuesto (`-p 9090:9090`).
 3. **⚠️ IMPORTANTE - El Firewall:** Windows bloquea las conexiones entrantes por defecto. Debes abrir el puerto:
-   * Busca en Windows: *Firewall de Windows Defender con seguridad avanzada*.
-   * Ve a *Reglas de entrada* -> *Nueva regla...* -> *Puerto*.
-   * Elige **TCP** y escribe el puerto **9090**.
-   * Dale a *Permitir la conexión*, ponle un nombre (ej: "ROS2 Web") y finaliza.
+   - Busca en Windows: _Firewall de Windows Defender con seguridad avanzada_.
+   - Ve a _Reglas de entrada_ -> _Nueva regla..._ -> _Puerto_.
+   - Elige **TCP** y escribe el puerto **9090**.
+   - Dale a _Permitir la conexión_, ponle un nombre (ej: "ROS2 Web") y finaliza.
 
 ### ROL 2: El Invitado
+
 Solo necesita un navegador web y estar conectado al mismo WiFi.
 
 1. **Recibir archivo:** Debe tener el archivo `index.html` (y la carpeta `web` con las imágenes) en su dispositivo.
 2. **Conectar:**
-   * Abre el `index.html` en el navegador. (Inicialmente dará error porque buscará su propio localhost).
-   * Pulsa el botón superior izquierdo **"📡 Cambiar IP"**.
-   * Escribe la IP del anfitrión seguida del puerto 9090 usando el protocolo `ws://`.
-   * *Ejemplo exacto:* `ws://192.168.1.35:9090`
+   - Abre el `index.html` en el navegador. (Inicialmente dará error porque buscará su propio localhost).
+   - Pulsa el botón superior izquierdo **"📡 Cambiar IP"**.
+   - Escribe la IP del anfitrión seguida del puerto 9090 usando el protocolo `ws://`.
+   - _Ejemplo exacto:_ `ws://192.168.1.35:9090`
 
 Si el indicador cambia a **🟢 Conectado**, la conexión directa se ha establecido con éxito.
 
@@ -106,11 +109,11 @@ Eres quien ejecuta el "cerebro" del sistema.
 
 1. **Arranca Docker:** Utiliza la **Opción B** anterior (asegurando el `-p 9090:9090`).
 2. **Arranca Ngrok:** Abre una segunda terminal donde tengas `ngrok.exe` y ejecuta:
+
 ```powershell
 .\ngrok tcp 9090
 
 ```
-
 
 3. **Comparte la dirección:** Copia la dirección de reenvío que te da Ngrok (ej: `0.tcp.eu.ngrok.io:15899`) y envíasela al otro usuario.
 
@@ -120,12 +123,11 @@ Solo necesita el navegador, no necesita instalar nada.
 
 1. **Recibir archivo:** Debe tener el archivo `index.html` en su ordenador.
 2. **Conectar:**
-* Abre el `index.html`.
-* Haz clic en "Cambiar IP" en la esquina superior izquierda y pega la que dirección enviada por el anfitrión.
-* **IMPORTANTE:** Cambiar el inicio `tcp://` por `ws://`.
-* *Ejemplo correcto:* `ws://0.tcp.eu.ngrok.io:15899`
 
-
+- Abre el `index.html`.
+- Haz clic en "Cambiar IP" en la esquina superior izquierda y pega la que dirección enviada por el anfitrión.
+- **IMPORTANTE:** Cambiar el inicio `tcp://` por `ws://`.
+- _Ejemplo correcto:_ `ws://0.tcp.eu.ngrok.io:15899`
 
 ---
 
@@ -154,7 +156,7 @@ ros2 launch rosbridge_server rosbridge_websocket_launch.xml &
 
 ```
 
-*(Pulsa ENTER si la terminal no te devuelve el control inmediatamente)*
+_(Pulsa ENTER si la terminal no te devuelve el control inmediatamente)_
 
 **4. Iniciar el Servidor Principal:**
 
@@ -189,7 +191,7 @@ docker ps
 
 ```
 
-*(Copia los primeros caracteres del CONTAINER ID, ej: `a1b2c3d4`).*
+_(Copia los primeros caracteres del CONTAINER ID, ej: `a1b2c3d4`)._
 
 3. **Entra en el contenedor:**
 
@@ -234,21 +236,20 @@ Para cambiar el estado de un elemento, envía una petición de **Servicio ROS** 
   "service": "/control_ui",
   "type": "proyecto_dds/srv/ControlElement",
   "args": {
-    "name": "luz",          
+    "name": "luz",
     "type": "toggle_button",
-    "int_value": 1,         
-    "text_value": ""        
+    "int_value": 1,
+    "text_value": ""
   }
 }
-
 ```
 
 **Parámetros:**
 
-* `name`: Identificador del elemento (ej: "luz", "volumen", "aire").
-* `type`: Tipo de elemento ("push_button", "toggle_button", "selector", "dial", "slider", "display").
-* `int_value`: Valor numérico (1/0 para booleanos, 0-100 para rangos, índice para selectores).
-* `text_value`: Solo necesario para elementos tipo "display".
+- `name`: Identificador del elemento (ej: "luz", "volumen", "aire").
+- `type`: Tipo de elemento ("push_button", "toggle_button", "selector", "dial", "slider", "display").
+- `int_value`: Valor numérico (1/0 para booleanos, 0-100 para rangos, índice para selectores).
+- `text_value`: Solo necesario para elementos tipo "display".
 
 ### 2. Recibir Actualizaciones (Robot -> Control)
 
@@ -262,7 +263,6 @@ Para que tu interfaz reaccione a cambios externos, debes suscribirte al tópico 
   "topic": "/gui_updates",
   "type": "proyecto_dds/msg/ElementState"
 }
-
 ```
 
 **Mensaje que recibirás (Ejemplo):**
@@ -277,5 +277,4 @@ Para que tu interfaz reaccione a cambios externos, debes suscribirte al tópico 
     "text_value": ""
   }
 }
-
 ```

@@ -149,7 +149,7 @@ int main(int argc, char **argv)
   ui_states["luz"] = {"toggle_button", 0, ""};
   ui_states["aire"] = {"selector", 0, ""};
   ui_states["volumen"] = {"dial", 50, ""};
-  ui_states["brillo"] = {"slider", 75, ""};
+  ui_states["brillo"] = {"slider", 0, ""};
   ui_states["mensajes"] = {"display", 0, "Sistema Listo"};
   
   draw_dashboard();

@@ -11,9 +11,10 @@ int main(int argc, char **argv)
   rclcpp::init(argc, argv);
 
   // Comprobación simple de argumentos
-  if (argc != 3) {
-      RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "Uso: service_client <num1> <num2>");
-      return 1;
+  if (argc != 3)
+  {
+    RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "Uso: service_client <num1> <num2>");
+    return 1;
   }
 
   // Creamos un nodo temporal para el cliente
@@ -21,7 +22,7 @@ int main(int argc, char **argv)
 
   // Creamos un cliente para el servicio "add_two_ints"
   rclcpp::Client<example_interfaces::srv::AddTwoInts>::SharedPtr client =
-    node->create_client<example_interfaces::srv::AddTwoInts>("add_two_ints");
+      node->create_client<example_interfaces::srv::AddTwoInts>("add_two_ints");
 
   // Creamos el objeto de la petición (request)
   auto request = std::make_shared<example_interfaces::srv::AddTwoInts::Request>();
@@ -29,8 +30,10 @@ int main(int argc, char **argv)
   request->b = atoll(argv[2]); // Convertimos el argumento 2 a número
 
   // Esperamos a que el servidor esté disponible (máximo 1 segundo)
-  while (!client->wait_for_service(1s)) {
-    if (!rclcpp::ok()) {
+  while (!client->wait_for_service(1s))
+  {
+    if (!rclcpp::ok())
+    {
       RCLCPP_ERROR(rclcpp::get_logger("rclcpp"), "Interrumpido mientras se esperaba el servicio. Saliendo.");
       return 0;
     }
@@ -42,11 +45,13 @@ int main(int argc, char **argv)
 
   // Esperamos a que la respuesta (el 'futuro') se complete
   if (rclcpp::spin_until_future_complete(node, result_future) ==
-    rclcpp::FutureReturnCode::SUCCESS)
+      rclcpp::FutureReturnCode::SUCCESS)
   {
     auto result = result_future.get();
     RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "Suma: %ld", result->sum);
-  } else {
+  }
+  else
+  {
     RCLCPP_ERROR(rclcpp::get_logger("rclcpp"), "Fallo al llamar al servicio add_two_ints");
   }
 

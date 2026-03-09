@@ -85,14 +85,14 @@
             gap: 10px; /* Espacio entre el LED y la palabra */
         }
         .led-img {
-            width: 25px; /* Ajusta este valor si tus LEDs son muy grandes o pequeños */
+            width: 25px;
             height: 25px;
         }
 
         /* --- ESTILOS DEL VELOCÍMETRO --- */
         .gauge-container {
             position: relative; /* Necesario para que lo de dentro se posicione respecto a esto */
-            width: 200px;  /* AJUSTA ESTO: Ancho real de tu imagen de fondo vspeed.png */
+            width: 200px;
             height: auto;
             margin: 20px auto; /* Centrado horizontalmente */
         }
@@ -118,6 +118,53 @@
             /* transform-origin: bottom center; */
         }
 
+        /* --- ESTILOS DEL DIAL ROTATORIO (BRILLO) --- */
+        .dial-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .dial-img {
+            width: 150px;
+            height: 150px;
+            cursor: ew-resize; /* Cursor que indica que se puede mover horizontalmente */
+            /* Transición suave pero rápida para que responda bien al mantener pulsado */
+            transition: transform 0.1s linear; 
+            /* Evita que la imagen se seleccione al mantener clic */
+            user-select: none; 
+        }
+        .dial-valor {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2196F3; /* Azulito para destacar el valor */
+        }
+
+        /* --- MODO OBSERVADOR --- */
+        .bloqueo-interfaz {
+            pointer-events: none; /* Anula cualquier clic, arrastre o toque */
+            opacity: 0.7; /* Da una respuesta visual de que está inactivo */
+            filter: grayscale(30%);
+        }
+
+        /* --- IMAGEN DE HIGHLIGHT DINÁMICA --- */
+        .highlight-overlay {
+            position: absolute;
+            z-index: 9999;
+            pointer-events: none;
+            background-image: url('img/Highlight.png');
+            background-size: contain; /* Obliga a mantener la forma circular original */
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+        }
+
+        .highlight-activo {
+            opacity: 1; /* Visible */
+        }
+
         /* Display */
         #display-box { background: #000; color: #00ff00; font-family: monospace; padding: 10px; border-radius: 5px; border: 1px solid #555; min-height: 20px; }
 
@@ -131,8 +178,14 @@
     <button onclick="cambiarIP()" style="position: absolute; top: 15px; left: 15px; width: auto; margin: 0; padding: 8px 12px; font-size: 12px; background: #444; color: #ddd; border: 1px solid #666; border-radius: 4px; cursor: pointer; z-index: 1000;">
         📡 Cambiar IP
     </button>
+
+    <button id="btn_rol" onclick="cambiarRol()" style="position: absolute; top: 50px; left: 15px; width: auto; padding: 8px 12px; font-size: 12px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; z-index: 1000;">
+        ✏️ Modo: Editor
+    </button>
+
+    <div id="img_highlight" class="highlight-overlay"></div>
     
-    <div class="container">
+    <div class="container" id="contenedor_controles">
 
         <div class="card">
             <h2>Pulsador (Timbre)</h2>
@@ -146,7 +199,7 @@
 
         <div class="card">
             <h2>Interruptor (Luz)</h2>
-            <label class="switch">
+            <label class="switch" id="contenedor_switch_luz">
                 <input type="checkbox" id="chk_luz" onchange="cambiarLuz()">
                 <span class="slider-switch"></span>
             </label>
@@ -191,9 +244,28 @@
         </div>
 
         <div class="card">
-            <h2>Slider (Brillo)</h2>
-            <input type="range" min="0" max="100" value="75" id="rng_brillo" onchange="cambiarSlider()">
-            <p>Valor: <span id="val_brillo">75</span>%</p>
+            <h2>Dial (Brillo)</h2>
+            <div class="dial-wrapper">
+                <img id="img_dial_brillo" src="img/dial.png" class="dial-img" alt="Dial Brillo"
+                     onmousedown="iniciarRotacionDial(event)" 
+                     onmouseup="detenerRotacionDial()" 
+                     onmouseleave="detenerRotacionDial()">
+                
+                <p>Valor: <span id="val_brillo" class="dial-valor">0</span>%</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Altímetro (Altura)</h2>
+            <input type="range" min="0" max="100" value="0" id="rng_altura" 
+                   oninput="animarAltimetro()" 
+                   onchange="enviarAlturaROS()">
+            <p>Altura: <span id="val_altura">0</span>%</p>
+
+            <div class="gauge-container">
+                <img id="img_bg_altimetro" src="img/altimeter01.png" class="gauge-bg" alt="Fondo Altímetro">
+                <img id="img_aguja_altimetro" src="img/altimeterhandle.png" class="gauge-needle" alt="Aguja Altímetro">
+            </div>
         </div>
 
         <div class="card">
@@ -277,28 +349,38 @@
             messageType : 'proyecto_dds/msg/ElementState'
         });
 
+        // Suscriptor ÚNICO para RECIBIR actualizaciones y aplicar Highlight
         listener.subscribe(function(message) {
-            console.log('Recibido update:', message);
+            console.log('Recibido update:', message.name, message.int_value);
             
-            if(message.name === 'luz') {
+            var idModificado = ''; // Variable para saber qué elemento resaltar
+
+            if (message.name === 'luz') {
                 document.getElementById('chk_luz').checked = (message.int_value === 1);
                 document.getElementById('lbl_luz').innerText = (message.int_value === 1) ? "ON" : "OFF";
+                idModificado = 'contenedor_switch_luz'; 
             }
-            if(message.name === 'volumen') {
+            else if (message.name === 'volumen') {
                 document.getElementById('rng_volumen').value = message.int_value;
                 document.getElementById('val_volumen').innerText = message.int_value;
+                animarVelocimetro();
+                idModificado = 'rng_volumen';
+            } 
+            else if (message.name === 'brillo') {
+                brilloValor = message.int_value;
+                brilloAngulo = (brilloValor / 100) * 360;
+                actualizarInterfazBrillo(brilloValor, brilloAngulo);
+                idModificado = 'img_dial_brillo';
             }
-            if(message.name === 'brillo') {
-                document.getElementById('rng_brillo').value = message.int_value;
-                document.getElementById('val_brillo').innerText = message.int_value;
-            }
-            if(message.name === 'mensajes') {
+            else if (message.name === 'mensajes') {
                 document.getElementById('display-box').innerText = message.text_value;
+                idModificado = 'display-box';
             }
-            if(message.name === 'aire') {
+            else if (message.name === 'aire') {
                 actualizarInterfazAire(message.int_value);
+                idModificado = 'img_aire';
             }
-            if(message.name === 'timbre') {
+            else if (message.name === 'timbre') {
                 var btn = document.getElementById('btn_timbre');
                 if(message.int_value === 1) {
                     btn.style.backgroundColor = "#c0392b";
@@ -307,8 +389,129 @@
                     btn.style.backgroundColor = "#e74c3c";
                     btn.style.transform = "scale(1)";
                 }
+                idModificado = 'btn_timbre';
+            }
+            else if (message.name === 'altura') {
+                document.getElementById('rng_altura').value = message.int_value;
+                animarAltimetro();
+                idModificado = 'rng_altura';
+            }
+
+            // Disparamos el Highlight visual SOLO si se ha identificado el elemento cambiado
+            if (idModificado !== '') {
+                mostrarHighlight(idModificado);
             }
         });
+
+        // --- LÓGICA DEL DIAL ROTATORIO (BRILLO) ---
+        
+        var brilloValor = 0; // Valor inicial (0-100)
+        var brilloAngulo = (0 / 100) * 360; // Ángulo inicial correspondiente
+        var rotacionInterval = null; // Variable para guardar el temporizador
+        const VELOCIDAD_ROTACION = 50; // Cada cuántos milisegundos se actualiza (menor = más rápido)
+
+        // 1. Función que se activa al PULSAR el ratón sobre el dial
+        function iniciarRotacionDial(event) {
+            var imagen = event.target;
+            
+            // Obtenemos las coordenadas reales de la imagen en la pantalla
+            var rect = imagen.getBoundingClientRect(); 
+            
+            // Calculamos cuál es el píxel central horizontal exacto en la pantalla
+            var centroX = rect.left + (rect.width / 2); 
+            
+            // Posición horizontal del ratón en la pantalla
+            var clickX = event.clientX; 
+
+            var direccion = 0;
+
+            // Comparamos el ratón con el centro visual de la pantalla (independiente de la rotación)
+            if (clickX > centroX) {
+                 direccion = 1; // Clic a la derecha visual -> Sentido horario (Sumar)
+            } else {
+                 direccion = -1; // Clic a la izquierda visual -> Sentido antihorario (Restar)
+            }
+
+            // Si ya había una rotación en marcha, la paramos
+            if (rotacionInterval) clearInterval(rotacionInterval);
+
+            // Iniciamos un temporizador
+            rotacionInterval = setInterval(function() {
+                procesarRotacion(direccion);
+            }, VELOCIDAD_ROTACION);
+        }
+
+        // 2. Función que se ejecuta repetidamente mientras mantienes pulsado
+        function procesarRotacion(direccion) {
+            // Aumentamos o disminuimos el valor según la dirección
+            brilloValor += direccion;
+
+            // LÍMITES: Aseguramos que no baje de 0 ni suba de 100
+            if (brilloValor < 0) brilloValor = 0;
+            if (brilloValor > 100) brilloValor = 100;
+
+            // Calculamos el nuevo ángulo (mapa de 0-100 a 0-360 grados)
+            brilloAngulo = (brilloValor / 100) * 360;
+
+            // Actualizamos la interfaz VISUALMENTE (tiempo real)
+            actualizarInterfazBrillo(brilloValor, brilloAngulo);
+        }
+
+        // 3. Función que se activa al SOLTAR el ratón o salirse
+        function detenerRotacionDial() {
+            // Si el temporizador estaba corriendo, lo paramos
+            if (rotacionInterval) {
+                clearInterval(rotacionInterval);
+                rotacionInterval = null;
+                
+                // Enviamos el valor final a ROS (solo una vez al soltar)
+                enviar('brillo', 'slider', brilloValor, '');
+                console.log("Valor de brillo enviado: " + brilloValor);
+            }
+        }
+
+        // 4. Función auxiliar para actualizar la imagen y el texto
+        function actualizarInterfazBrillo(valor, angulo) {
+            // Rotamos la imagen
+            document.getElementById('img_dial_brillo').style.transform = 'rotate(' + angulo + 'deg)';
+            // Actualizamos el número
+            document.getElementById('val_brillo').innerText = valor;
+        }
+
+        // 1. Se ejecuta EN TIEMPO REAL al mover el slider
+        function animarAltimetro() {
+            var val = parseInt(document.getElementById('rng_altura').value);
+            
+            // A. Actualizamos el texto
+            document.getElementById('val_altura').innerText = val;
+            
+            // B. ROTACIÓN DE LA AGUJA (0 a 360 grados, empieza arriba)
+            var angulo = (val / 100) * 360;
+            document.getElementById('img_aguja_altimetro').style.transform = 'rotate(' + angulo + 'deg)';
+
+            // C. FONDO DINÁMICO (Cálculo del nombre de la imagen)
+            // Dividimos entre 10 y redondeamos hacia abajo para sacar la primera cifra (Ej: 24 -> 2)
+            var digito1 = Math.floor(val / 10);
+            
+            // Tope de seguridad: Si el valor es 100, forzamos a que el primer dígito sea 9
+            if (digito1 > 9) digito1 = 9;
+
+            // El segundo dígito es el primero + 1, pero si es 10 vuelve a 0 (Ej: 9 -> 0)
+            var digito2 = (digito1 + 1) % 10;
+            
+            // Construimos el nombre exacto de la imagen concatenando
+            var nombreFondo = "altimeter" + digito1 + digito2 + ".png";
+            
+            // Aplicamos la nueva imagen al fondo
+            document.getElementById('img_bg_altimetro').src = "img/" + nombreFondo;
+        }
+
+        // 2. Se ejecuta AL SOLTAR el slider (envía a ROS)
+        function enviarAlturaROS() {
+            var val = document.getElementById('rng_altura').value;
+            enviar('altura', 'slider', val, '');
+            console.log("Altura enviada a ROS: " + val);
+        }
 
         // ---------------- FUNCIONES DE ENVÍO ----------------
         function enviar(nombre, tipo, valorInt, valorTexto) {
@@ -331,8 +534,6 @@
         }
 
         // Variable para recordar en qué posición está el interruptor
-        var estadoAire = 0; 
-
         var estadoAire = 0; 
 
         // 1. Función que detecta DÓNDE se ha hecho clic en la imagen
@@ -408,6 +609,80 @@
             var texto = document.getElementById('txt_input').value;
             enviar('mensajes', 'display', 0, texto);
         }
+
+        // Variables de estado
+        var esObservador = false;
+        var timeoutHighlight = null;
+
+        // --- FUNCIÓN PARA ALTERNAR ROLES ---
+        function cambiarRol() {
+            esObservador = !esObservador;
+            var btn = document.getElementById('btn_rol');
+            var contenedor = document.getElementById('contenedor_controles');
+
+            if (esObservador) {
+                btn.innerText = "👁️ Modo: Observador";
+                btn.style.background = "#FF9800";
+                contenedor.classList.add('bloqueo-interfaz');
+            } else {
+                btn.innerText = "✏️ Modo: Editor";
+                btn.style.background = "#4CAF50";
+                contenedor.classList.remove('bloqueo-interfaz');
+            }
+        }
+
+        // --- FUNCIÓN MATEMÁTICA PARA CUBRIR EL ELEMENTO (SIN DEFORMAR) ---
+        function mostrarHighlight(idElementoHTML) {
+            if (!esObservador) return; 
+
+            var elemento = document.getElementById(idElementoHTML);
+            if (!elemento) return; 
+
+            var highlight = document.getElementById('img_highlight');
+            var rect = elemento.getBoundingClientRect();
+
+            // 1. Cálculo del diámetro necesario (Teorema de Pitágoras)
+            var diametro = Math.sqrt(Math.pow(rect.width, 2) + Math.pow(rect.height, 2));
+
+            // 2. Cálculo del centro absoluto del componente en la pantalla
+            var centroX = rect.left + (rect.width / 2) + window.scrollX;
+            var centroY = rect.top + (rect.height / 2) + window.scrollY;
+
+            // 3. Aplicación de dimensiones cuadradas y centrado
+            highlight.style.width = diametro + 'px';
+            highlight.style.height = diametro + 'px';
+            highlight.style.left = (centroX - (diametro / 2)) + 'px';
+            highlight.style.top = (centroY - (diametro / 2)) + 'px';
+
+            // 4. Activación visual
+            highlight.classList.add('highlight-activo');
+
+            if (timeoutHighlight) clearTimeout(timeoutHighlight);
+            
+            timeoutHighlight = setTimeout(function() {
+                highlight.classList.remove('highlight-activo');
+            }, 2000); 
+        }
+
+        // --- INICIALIZACIÓN VISUAL AL CARGAR LA PÁGINA ---
+        // Esto asegura que todas las agujas y esferas se coloquen en su posición 
+        // correcta leyendo los valores por defecto del HTML nada más abrir la web.
+        window.onload = function() {
+            // Coloca la aguja del velocímetro en el 50% (Izquierda)
+            if (typeof animarVelocimetro === "function") {
+                animarVelocimetro(); 
+            }
+            
+            // Coloca el altímetro y su fondo correcto en el 0% (Arriba)
+            if (typeof animarAltimetro === "function") {
+                animarAltimetro(); 
+            }
+
+            // Coloca la ruleta del brillo en su posición inicial (75%)
+            if (typeof actualizarInterfazBrillo === "function") {
+                actualizarInterfazBrillo(brilloValor, brilloAngulo);
+            }
+        };
 
     </script>
 </body>

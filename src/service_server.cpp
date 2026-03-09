@@ -11,7 +11,7 @@ void add(const std::shared_ptr<example_interfaces::srv::AddTwoInts::Request> req
   response->sum = request->a + request->b;
 
   RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "Petición recibida: %ld + %ld",
-                request->a, request->b);
+              request->a, request->b);
   RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "Enviando respuesta: %ld", (long int)response->sum);
 }
 
@@ -24,7 +24,7 @@ int main(int argc, char **argv)
 
   // Creamos el servicio llamado "add_two_ints" y le asignamos el callback 'add'
   rclcpp::Service<example_interfaces::srv::AddTwoInts>::SharedPtr service =
-    node->create_service<example_interfaces::srv::AddTwoInts>("add_two_ints", &add);
+      node->create_service<example_interfaces::srv::AddTwoInts>("add_two_ints", &add);
 
   RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "Servidor 'add_two_ints' listo.");
 

@@ -15,14 +15,14 @@ public:
     }
 
 private:
-    void topic_callback(const std_msgs::msg::String& msg) const
+    void topic_callback(const std_msgs::msg::String &msg) const
     {
         RCLCPP_INFO(this->get_logger(), "He escuchado: '%s'", msg.data.c_str());
     }
     rclcpp::Subscription<std_msgs::msg::String>::SharedPtr subscription_;
 };
 
-int main(int argc, char* argv[])
+int main(int argc, char *argv[])
 {
     rclcpp::init(argc, argv);
     rclcpp::spin(std::make_shared<MinimalSubscriber>());
