@@ -17,13 +17,13 @@ Sistema de control y monitorización de cabina de helicóptero distribuido, basa
 
 Para exportar la imagen de Docker sin utilizar la nube, sigue estas instrucciones:
 
-Desarrollador:
+**Desarrollador:**
 Ejecuta este comando y envíale al otro usuario el .tar generado.
 ```powershell
 docker save -o proyecto_dds_v11.tar ricardoav/proyecto_dds:v11
 ```
 
-Otro usuario:
+**Otro usuario:**
 Ejecuta estos comandos en la carpeta en la que hayas guardado el archivo.
 ```powershell
 docker load -i proyecto_dds_v11.tar
