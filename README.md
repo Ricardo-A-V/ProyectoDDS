@@ -13,6 +13,24 @@ Sistema de control y monitorización de cabina de helicóptero distribuido, basa
 
 ---
 
+### Imagen local
+
+Para exportar la imagen de Docker sin utilizar la nube, sigue estas instrucciones:
+
+Desarrollador:
+Ejecuta este comando y envíale al otro usuario el .tar generado.
+```powershell
+docker save -o proyecto_dds_v11.tar ricardoav/proyecto_dds:v11
+```
+
+Otro usuario:
+Ejecuta estos comandos en la carpeta en la que hayas guardado el archivo.
+```powershell
+docker load -i proyecto_dds_v11.tar
+docker run -it --rm -p 9090:9090 ricardoav/proyecto_dds:v11
+```
+---
+
 ### Opción A: Desarrollador (Código en vivo)
 
 Utiliza esta opción si tienes el código en tu ordenador (en la carpeta `C:\dev\mi_workspace_ros`) y quieres modificarlo y compilarlo sin crear imágenes nuevas.
