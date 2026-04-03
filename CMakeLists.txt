@@ -32,22 +32,6 @@ endif()
 ament_export_dependencies(rosidl_default_runtime)
 ament_package()
 
-# Publicador
-add_executable(talker src/publisher.cpp)
-ament_target_dependencies(talker rclcpp std_msgs)
-
-# Suscriptor
-add_executable(listener src/subscriber.cpp)
-ament_target_dependencies(listener rclcpp std_msgs)
-
-# Servidor
-add_executable(service_server src/service_server.cpp)
-ament_target_dependencies(service_server rclcpp example_interfaces)
-
-# Cliente
-add_executable(service_client src/service_client.cpp)
-ament_target_dependencies(service_client rclcpp example_interfaces)
-
 # Servidor Dashboard
 add_executable(dashboard_server src/dashboard_server.cpp)
 ament_target_dependencies(dashboard_server rclcpp)
@@ -58,18 +42,9 @@ add_executable(control_client src/control_client.cpp)
 ament_target_dependencies(control_client rclcpp)
 rosidl_target_interfaces(control_client ${PROJECT_NAME} "rosidl_typesupport_cpp")
 
-# Actualizar el install para incluir los nuevos programas
-install(TARGETS
-  talker listener service_server service_client # Los anteriores
-  dashboard_server control_client               # Los nuevos
-  DESTINATION lib/${PROJECT_NAME}
-)
-
 # Instalar los ejecutables
 install(TARGETS
-  talker
-  listener
-  service_server
-  service_client
+  dashboard_server 
+  control_client       
   DESTINATION lib/${PROJECT_NAME}
 )

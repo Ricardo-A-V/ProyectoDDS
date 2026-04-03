@@ -1,7 +1,9 @@
-string name    # El nombre del elemento (ej: "boton1", "ruleta")
-string type    # El tipo del elemento (ej: "switch", "dial")
-int64 int_value      # Para botones, selectores, ruletas (0-100)
-string text_value    # Para la pantalla de texto
+# --- REQUEST ---
+string name          # Identificador del elemento (ej. "luz", "volumen")
+string type          # Clasificación funcional (ej. "toggle_button", "slider")
+int64 int_value      # Valor numérico asociado (0-100 para sliders, 0/1 para booleanos)
+string text_value    # Cadena de texto asociada (solo para tipo "display")
 ---
-bool success   # Confirmación de que se ha recibido
-string message # Mensaje opcional (ej: "Estado actualizado")
+# --- RESPONSE ---
+bool success         # Confirmación de recepción y procesamiento
+string message       # Diagnóstico de la operación

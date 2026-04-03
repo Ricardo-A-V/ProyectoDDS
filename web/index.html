@@ -6,684 +6,125 @@
     <script src="https://cdn.jsdelivr.net/npm/eventemitter2@6.4.9/lib/eventemitter2.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/roslib@1/build/roslib.min.js"></script>
 
-    <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #222; color: white; text-align: center; padding: 20px; }
-        .container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 900px; margin: auto; }
-        .card { background: #333; padding: 20px; border-radius: 10px; border: 1px solid #444; }
-        h2 { margin-top: 0; color: #4CAF50; font-size: 18px; }
-        
-        /* Estilos de controles */
-        /* Nota: Esta regla afectaba a todos los botones, por eso el de IP salía gigante */
-        button { padding: 10px 20px; font-size: 16px; cursor: pointer; border-radius: 5px; border: none; width: 100%; margin-top: 10px; }
-        
-        .btn-push { background: #e74c3c; color: white; }
-        .btn-push:active { background: #c0392b; transform: scale(0.98); }
-        
-        /* Toggle Switch */
-        .switch { position: relative; display: inline-block; width: 60px; height: 34px; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider-switch { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
-        .slider-switch:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
-        input:checked + .slider-switch { background-color: #2196F3; }
-        input:checked + .slider-switch:before { transform: translateX(26px); }
-
-        /* Sliders */
-        input[type=range] { width: 100%; }
-        
-        /* Select */
-        select { width: 100%; padding: 8px; border-radius: 5px; background: #555; color: white; border: none; }
-        /* Estilos para el Selector de Aire con Imagen */
-        /* Estilos para el Selector de Aire con Imagen */
-        .selector-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 30px; /* Un poco más de espacio */
-            margin-top: 15px;
-        }
-        .selector-img {
-            width: 200px; /* ¡2.5 veces más grande! (antes 80px) */
-            cursor: pointer;
-            /* Le quitamos el efecto de "hundirse" al hacer clic para tener más precisión */
-        }
-        .selector-labels {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-around; /* Reparte el espacio verticalmente */
-            height: 180px; /* Altura similar a la imagen para que queden alineados */
-            text-align: left;
-            font-size: 18px; /* Letra un poco más grande */
-            font-weight: bold;
-            color: #777;
-        }
-        /* Estilos para el Selector de Aire con Imagen */
-        .selector-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 30px;
-            margin-top: 15px;
-        }
-        .selector-img {
-            width: 100px;
-            cursor: pointer;
-        }
-        .selector-labels {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-around; 
-            height: 100px; 
-            font-size: 18px;
-            font-weight: bold;
-            color: #777;
-        }
-        
-        /* Estilos para la fila del LED + Texto */
-        .fila-led {
-            display: flex;
-            align-items: center;
-            gap: 10px; /* Espacio entre el LED y la palabra */
-        }
-        .led-img {
-            width: 25px;
-            height: 25px;
-        }
-
-        /* --- ESTILOS DEL VELOCÍMETRO --- */
-        .gauge-container {
-            position: relative; /* Necesario para que lo de dentro se posicione respecto a esto */
-            width: 200px;
-            height: auto;
-            margin: 20px auto; /* Centrado horizontalmente */
-        }
-
-        .gauge-bg {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .gauge-needle {
-            position: absolute; /* Se sale del flujo normal y flota encima */
-            top: 0;
-            left: 0;
-            width: 100%; /* Asume que la imagen de la aguja tiene el mismo tamaño de lienzo que el fondo */
-            height: auto;
-            /* Esto suaviza el movimiento de rotación */
-            transition: transform 0.3s ease-out; 
-            
-            /* IMPORTANTE: PUNTO DE PIVOTE */
-            /* Por defecto rota sobre el centro (50% 50%). */
-            /* Si tu aguja debe rotar desde su base inferior, descomenta la línea siguiente: */
-            /* transform-origin: bottom center; */
-        }
-
-        /* --- ESTILOS DEL DIAL ROTATORIO (BRILLO) --- */
-        .dial-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 15px;
-            margin-top: 20px;
-        }
-        .dial-img {
-            width: 150px;
-            height: 150px;
-            cursor: ew-resize; /* Cursor que indica que se puede mover horizontalmente */
-            /* Transición suave pero rápida para que responda bien al mantener pulsado */
-            transition: transform 0.1s linear; 
-            /* Evita que la imagen se seleccione al mantener clic */
-            user-select: none; 
-        }
-        .dial-valor {
-            font-size: 24px;
-            font-weight: bold;
-            color: #2196F3; /* Azulito para destacar el valor */
-        }
-
-        /* --- MODO OBSERVADOR --- */
-        .bloqueo-interfaz {
-            pointer-events: none; /* Anula cualquier clic, arrastre o toque */
-            opacity: 0.7; /* Da una respuesta visual de que está inactivo */
-            filter: grayscale(30%);
-        }
-
-        /* --- IMAGEN DE HIGHLIGHT DINÁMICA --- */
-        .highlight-overlay {
-            position: absolute;
-            z-index: 9999;
-            pointer-events: none;
-            background-image: url('img/Highlight.png');
-            background-size: contain; /* Obliga a mantener la forma circular original */
-            background-repeat: no-repeat;
-            background-position: center;
-            opacity: 0;
-            transition: opacity 0.2s ease-in-out;
-        }
-
-        .highlight-activo {
-            opacity: 1; /* Visible */
-        }
-
-        /* Display */
-        #display-box { background: #000; color: #00ff00; font-family: monospace; padding: 10px; border-radius: 5px; border: 1px solid #555; min-height: 20px; }
-
-        .status { margin-top: 20px; font-size: 12px; color: #888; }
-    </style>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/instrumentos.css">
 </head>
 <body>
 
     <h1>Panel de Control ROS 2</h1>
     
-    <button onclick="cambiarIP()" style="position: absolute; top: 15px; left: 15px; width: auto; margin: 0; padding: 8px 12px; font-size: 12px; background: #444; color: #ddd; border: 1px solid #666; border-radius: 4px; cursor: pointer; z-index: 1000;">
+    <button onclick="changeIP()" style="position: absolute; top: 15px; left: 15px; width: auto; margin: 0; padding: 8px 12px; font-size: 12px; background: #444; color: #ddd; border: 1px solid #666; border-radius: 4px; cursor: pointer; z-index: 1000;">
         📡 Cambiar IP
     </button>
 
-    <button id="btn_rol" onclick="cambiarRol()" style="position: absolute; top: 50px; left: 15px; width: auto; padding: 8px 12px; font-size: 12px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; z-index: 1000;">
+    <button id="btn_role" onclick="toggleRole()" style="position: absolute; top: 50px; left: 15px; width: auto; padding: 8px 12px; font-size: 12px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; z-index: 1000;">
         ✏️ Modo: Editor
     </button>
 
-    <div id="img_highlight" class="highlight-overlay"></div>
+    <div id="highlight_overlay" class="highlight-overlay"></div>
     
-    <div class="container" id="contenedor_controles">
+    <div class="container" id="controls_container">
 
-        <div class="card">
+        <div class="card" ondblclick="focusInstrument(this)">
             <h2>Pulsador (Timbre)</h2>
             <p>Mantener pulsado</p>
-            <button id="btn_timbre" class="btn-push" 
-                onmousedown="enviar('timbre', 'push_button', 1, '')" 
-                onmouseup="enviar('timbre', 'push_button', 0, '')">
+            <button id="btn_bell" class="btn-push ros-component" data-topic="bell" data-type="push_button" data-fixed="0"
+                onmousedown="sendData('bell', 'push_button', 1, '')" 
+                onmouseup="sendData('bell', 'push_button', 0, '')">
                 🔔 TIMBRE
             </button>
         </div>
 
-        <div class="card">
+        <div class="card" ondblclick="focusInstrument(this)">
             <h2>Interruptor (Luz)</h2>
-            <label class="switch" id="contenedor_switch_luz">
-                <input type="checkbox" id="chk_luz" onchange="cambiarLuz()">
+            <label class="switch" id="light_switch_container">
+                <input type="checkbox" id="chk_light" class="ros-component" data-topic="light" data-type="toggle_button" onchange="toggleLight()">
                 <span class="slider-switch"></span>
             </label>
-            <p id="lbl_luz">OFF</p>
+            <p id="lbl_light">OFF</p>
         </div>
 
-        <div class="card">
+        <div class="card" ondblclick="focusInstrument(this)">
             <h2>Selector (Aire)</h2>
-            <div class="selector-container">
-                <img id="img_aire" class="selector-img" src="img/switch0.png" onclick="calcularPosicionAire(event)" alt="Interruptor Aire">
+            <div id="hvac_container" class="hvac-container ros-component" data-topic="hvac" data-type="selector" data-global-var="hvacState">
+                <img id="img_hvac" class="hvac-img" src="img/switch0.png" onclick="calculateHvacPosition(event)" alt="Interruptor Aire">
                 
-                <div class="selector-labels">
-                    <div class="fila-led">
-                        <img id="led_aire_0" class="led-img" src="img/led1.png">
+                <div class="hvac-labels">
+                    <div class="led-row">
+                        <img id="led_hvac_0" class="led-img" src="img/led1.png">
                         <span>Calor</span>
                     </div>
-                    
-                    <div class="fila-led">
-                        <img id="led_aire_1" class="led-img" src="img/led0.png">
+                    <div class="led-row">
+                        <img id="led_hvac_1" class="led-img" src="img/led0.png">
                         <span>Frío</span>
                     </div>
-                    
-                    <div class="fila-led">
-                        <img id="led_aire_2" class="led-img" src="img/led0.png">
+                    <div class="led-row">
+                        <img id="led_hvac_2" class="led-img" src="img/led0.png">
                         <span>Ventilador</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" ondblclick="focusInstrument(this)">
             <h2>Ruleta (Volumen) -> Test Velocidad</h2>
-            <input type="range" min="0" max="100" value="50" id="rng_volumen" 
-                   oninput="animarVelocimetro()" 
-                   onchange="enviarVolumenROS()">
-            <p>Valor slider: <span id="val_volumen">50</span>%</p>
+            <input type="range" min="0" max="100" value="50" id="rng_volume" class="ros-component" data-topic="volume" data-type="dial"
+                   oninput="animateSpeedometer()" 
+                   onchange="sendVolumeToROS()">
+            <p>Valor: <span id="val_volume">50</span></p>
 
             <div class="gauge-container">
                 <img src="img/vspeed.png" class="gauge-bg" alt="Fondo Velocímetro">
-                <img id="img_aguja_velocidad" src="img/vspeedhandle.png" class="gauge-needle" alt="Aguja">
+                <img id="img_speed_needle" src="img/vspeedhandle.png" class="gauge-needle" alt="Aguja">
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" ondblclick="focusInstrument(this)">
             <h2>Dial (Brillo)</h2>
-            <div class="dial-wrapper">
-                <img id="img_dial_brillo" src="img/dial.png" class="dial-img" alt="Dial Brillo"
-                     onmousedown="iniciarRotacionDial(event)" 
-                     onmouseup="detenerRotacionDial()" 
-                     onmouseleave="detenerRotacionDial()">
-                
-                <p>Valor: <span id="val_brillo" class="dial-valor">0</span>%</p>
+            <div class="dial-wrapper ros-component" data-topic="brightness" data-type="slider" data-global-var="brightnessValue">
+                <img id="img_brightness_dial" src="img/dial.png" class="dial-img" alt="Dial Brillo"
+                     onmousedown="startDialRotation(event)" 
+                     onmouseup="stopDialRotation()" 
+                     onmouseleave="stopDialRotation()">
+                <p>Valor: <span id="val_brightness">0</span></p>
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" ondblclick="focusInstrument(this)">
             <h2>Altímetro (Altura)</h2>
-            <input type="range" min="0" max="100" value="0" id="rng_altura" 
-                   oninput="animarAltimetro()" 
-                   onchange="enviarAlturaROS()">
-            <p>Altura: <span id="val_altura">0</span>%</p>
+            <input type="range" min="0" max="100" value="0" id="rng_altitude" class="ros-component" data-topic="altitude" data-type="slider"
+                   oninput="animateAltimeter()" 
+                   onchange="sendAltitudeToROS()">
+            <p>Altura: <span id="val_altitude">0</span></p>
 
             <div class="gauge-container">
-                <img id="img_bg_altimetro" src="img/altimeter01.png" class="gauge-bg" alt="Fondo Altímetro">
-                <img id="img_aguja_altimetro" src="img/altimeterhandle.png" class="gauge-needle" alt="Aguja Altímetro">
+                <img id="img_altimeter_bg" src="img/altimeter01.png" class="gauge-bg" alt="Fondo Altímetro">
+                <img id="img_altimeter_needle" src="img/altimeterhandle.png" class="gauge-needle" alt="Aguja Altímetro">
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" ondblclick="focusInstrument(this)">
             <h2>Pantalla Texto</h2>
-            <div id="display-box">Sistema Listo</div>
+            <div id="display_box" class="ros-component" data-topic="messages" data-type="display">Sistema Listo</div>
             <div style="margin-top:10px;">
                 <input type="text" id="txt_input" placeholder="Escribe algo..." style="width:60%">
-                <button style="width:30%; padding:5px; margin-top:0;" onclick="enviarTexto()">Enviar</button>
+                <button style="width:30%; padding:5px; margin-top:0;" onclick="sendTextMessage()">Enviar</button>
             </div>
         </div>
 
     </div>
 
-    <div class="status" id="status">Desconectado...</div>
+    <div id="status_monitor_container">
+        <button id="btn_toggle_monitor" onclick="toggleMonitor()">📊 Monitor de Estados ▲</button>
+        <div id="monitor_content">
+            </div>
+    </div>
 
-    <script type="text/javascript">
-        // --- CONFIGURACIÓN DE CONEXIÓN ---
+    <div class="status" id="status_indicator">Desconectado...</div>
 
-        // 1. Definimos la conexión por defecto (Localhost)
-        var ros = new ROSLIB.Ros();
-        var defaultURL = 'ws://localhost:9090';
+    <script src="js/ui_controls.js"></script>
+    <script src="js/ros_connection.js"></script>
+    <script src="js/instruments_logic.js"></script>
 
-        // 2. Función para conectar a una dirección específica
-        function conectarROS(url) {
-            console.log("Intentando conectar a: " + url);
-            // Si ya había una conexión, la cerramos antes de abrir la nueva
-            if (ros.isConnected) {
-                ros.close();
-            }
-            try {
-                ros.connect(url);
-            } catch (error) {
-                console.log("Error al intentar conectar: ", error);
-            }
-        }
-
-        // 3. Función del Botón "Cambiar IP"
-        function cambiarIP() {
-            var actual = localStorage.getItem('ros_url_manual') || "ws://";
-            var nuevaIP = prompt("Introduce la dirección del Servidor (ej: ws://0.tcp.eu.ngrok.io:12345):", actual);
-            
-            if (nuevaIP) {
-                localStorage.setItem('ros_url_manual', nuevaIP);
-                conectarROS(nuevaIP);
-            }
-        }
-
-        // 4. Eventos de Estado
-        ros.on('connection', function() {
-            document.getElementById("status").innerHTML = "🟢 Conectado a " + ros.socket.url;
-            document.getElementById("status").style.color = "#4CAF50";
-            console.log('Conectado al servidor websocket.');
-        });
-
-        ros.on('error', function(error) {
-            document.getElementById("status").innerHTML = "🔴 Error de conexión (Revisa Ngrok/Docker)";
-            document.getElementById("status").style.color = "#e74c3c";
-            console.log('Error conectando al servidor websocket: ', error);
-        });
-
-        ros.on('close', function() {
-            document.getElementById("status").innerHTML = "⚪ Desconectado";
-            document.getElementById("status").style.color = "#888";
-            console.log('Conexión cerrada.');
-        });
-
-        // --- INICIO AUTOMÁTICO ---
-        conectarROS(defaultURL);
-
-        // Cliente para ENVIAR órdenes (Servicio)
-        var clienteControl = new ROSLIB.Service({
-            ros : ros,
-            name : '/control_ui',
-            serviceType : 'proyecto_dds/srv/ControlElement'
-        });
-
-        // Suscriptor para RECIBIR actualizaciones (Topic Publisher)
-        var listener = new ROSLIB.Topic({
-            ros : ros,
-            name : '/gui_updates',
-            messageType : 'proyecto_dds/msg/ElementState'
-        });
-
-        // Suscriptor ÚNICO para RECIBIR actualizaciones y aplicar Highlight
-        listener.subscribe(function(message) {
-            console.log('Recibido update:', message.name, message.int_value);
-            
-            var idModificado = ''; // Variable para saber qué elemento resaltar
-
-            if (message.name === 'luz') {
-                document.getElementById('chk_luz').checked = (message.int_value === 1);
-                document.getElementById('lbl_luz').innerText = (message.int_value === 1) ? "ON" : "OFF";
-                idModificado = 'contenedor_switch_luz'; 
-            }
-            else if (message.name === 'volumen') {
-                document.getElementById('rng_volumen').value = message.int_value;
-                document.getElementById('val_volumen').innerText = message.int_value;
-                animarVelocimetro();
-                idModificado = 'rng_volumen';
-            } 
-            else if (message.name === 'brillo') {
-                brilloValor = message.int_value;
-                brilloAngulo = (brilloValor / 100) * 360;
-                actualizarInterfazBrillo(brilloValor, brilloAngulo);
-                idModificado = 'img_dial_brillo';
-            }
-            else if (message.name === 'mensajes') {
-                document.getElementById('display-box').innerText = message.text_value;
-                idModificado = 'display-box';
-            }
-            else if (message.name === 'aire') {
-                actualizarInterfazAire(message.int_value);
-                idModificado = 'img_aire';
-            }
-            else if (message.name === 'timbre') {
-                var btn = document.getElementById('btn_timbre');
-                if(message.int_value === 1) {
-                    btn.style.backgroundColor = "#c0392b";
-                    btn.style.transform = "scale(0.98)";
-                } else {
-                    btn.style.backgroundColor = "#e74c3c";
-                    btn.style.transform = "scale(1)";
-                }
-                idModificado = 'btn_timbre';
-            }
-            else if (message.name === 'altura') {
-                document.getElementById('rng_altura').value = message.int_value;
-                animarAltimetro();
-                idModificado = 'rng_altura';
-            }
-
-            // Disparamos el Highlight visual SOLO si se ha identificado el elemento cambiado
-            if (idModificado !== '') {
-                mostrarHighlight(idModificado);
-            }
-        });
-
-        // --- LÓGICA DEL DIAL ROTATORIO (BRILLO) ---
-        
-        var brilloValor = 0; // Valor inicial (0-100)
-        var brilloAngulo = (0 / 100) * 360; // Ángulo inicial correspondiente
-        var rotacionInterval = null; // Variable para guardar el temporizador
-        const VELOCIDAD_ROTACION = 50; // Cada cuántos milisegundos se actualiza (menor = más rápido)
-
-        // 1. Función que se activa al PULSAR el ratón sobre el dial
-        function iniciarRotacionDial(event) {
-            var imagen = event.target;
-            
-            // Obtenemos las coordenadas reales de la imagen en la pantalla
-            var rect = imagen.getBoundingClientRect(); 
-            
-            // Calculamos cuál es el píxel central horizontal exacto en la pantalla
-            var centroX = rect.left + (rect.width / 2); 
-            
-            // Posición horizontal del ratón en la pantalla
-            var clickX = event.clientX; 
-
-            var direccion = 0;
-
-            // Comparamos el ratón con el centro visual de la pantalla (independiente de la rotación)
-            if (clickX > centroX) {
-                 direccion = 1; // Clic a la derecha visual -> Sentido horario (Sumar)
-            } else {
-                 direccion = -1; // Clic a la izquierda visual -> Sentido antihorario (Restar)
-            }
-
-            // Si ya había una rotación en marcha, la paramos
-            if (rotacionInterval) clearInterval(rotacionInterval);
-
-            // Iniciamos un temporizador
-            rotacionInterval = setInterval(function() {
-                procesarRotacion(direccion);
-            }, VELOCIDAD_ROTACION);
-        }
-
-        // 2. Función que se ejecuta repetidamente mientras mantienes pulsado
-        function procesarRotacion(direccion) {
-            // Aumentamos o disminuimos el valor según la dirección
-            brilloValor += direccion;
-
-            // LÍMITES: Aseguramos que no baje de 0 ni suba de 100
-            if (brilloValor < 0) brilloValor = 0;
-            if (brilloValor > 100) brilloValor = 100;
-
-            // Calculamos el nuevo ángulo (mapa de 0-100 a 0-360 grados)
-            brilloAngulo = (brilloValor / 100) * 360;
-
-            // Actualizamos la interfaz VISUALMENTE (tiempo real)
-            actualizarInterfazBrillo(brilloValor, brilloAngulo);
-        }
-
-        // 3. Función que se activa al SOLTAR el ratón o salirse
-        function detenerRotacionDial() {
-            // Si el temporizador estaba corriendo, lo paramos
-            if (rotacionInterval) {
-                clearInterval(rotacionInterval);
-                rotacionInterval = null;
-                
-                // Enviamos el valor final a ROS (solo una vez al soltar)
-                enviar('brillo', 'slider', brilloValor, '');
-                console.log("Valor de brillo enviado: " + brilloValor);
-            }
-        }
-
-        // 4. Función auxiliar para actualizar la imagen y el texto
-        function actualizarInterfazBrillo(valor, angulo) {
-            // Rotamos la imagen
-            document.getElementById('img_dial_brillo').style.transform = 'rotate(' + angulo + 'deg)';
-            // Actualizamos el número
-            document.getElementById('val_brillo').innerText = valor;
-        }
-
-        // 1. Se ejecuta EN TIEMPO REAL al mover el slider
-        function animarAltimetro() {
-            var val = parseInt(document.getElementById('rng_altura').value);
-            
-            // A. Actualizamos el texto
-            document.getElementById('val_altura').innerText = val;
-            
-            // B. ROTACIÓN DE LA AGUJA (0 a 360 grados, empieza arriba)
-            var angulo = (val / 100) * 360;
-            document.getElementById('img_aguja_altimetro').style.transform = 'rotate(' + angulo + 'deg)';
-
-            // C. FONDO DINÁMICO (Cálculo del nombre de la imagen)
-            // Dividimos entre 10 y redondeamos hacia abajo para sacar la primera cifra (Ej: 24 -> 2)
-            var digito1 = Math.floor(val / 10);
-            
-            // Tope de seguridad: Si el valor es 100, forzamos a que el primer dígito sea 9
-            if (digito1 > 9) digito1 = 9;
-
-            // El segundo dígito es el primero + 1, pero si es 10 vuelve a 0 (Ej: 9 -> 0)
-            var digito2 = (digito1 + 1) % 10;
-            
-            // Construimos el nombre exacto de la imagen concatenando
-            var nombreFondo = "altimeter" + digito1 + digito2 + ".png";
-            
-            // Aplicamos la nueva imagen al fondo
-            document.getElementById('img_bg_altimetro').src = "img/" + nombreFondo;
-        }
-
-        // 2. Se ejecuta AL SOLTAR el slider (envía a ROS)
-        function enviarAlturaROS() {
-            var val = document.getElementById('rng_altura').value;
-            enviar('altura', 'slider', val, '');
-            console.log("Altura enviada a ROS: " + val);
-        }
-
-        // ---------------- FUNCIONES DE ENVÍO ----------------
-        function enviar(nombre, tipo, valorInt, valorTexto) {
-            var request = new ROSLIB.ServiceRequest({
-                name : nombre,
-                type : tipo,
-                int_value : parseInt(valorInt),
-                text_value : valorTexto
-            });
-
-            clienteControl.callService(request, function(result) {
-                console.log("Comando enviado OK");
-            });
-        }
-
-        function cambiarLuz() {
-            var estado = document.getElementById('chk_luz').checked ? 1 : 0;
-            document.getElementById('lbl_luz').innerText = estado ? "ON" : "OFF";
-            enviar('luz', 'toggle_button', estado, '');
-        }
-
-        // Variable para recordar en qué posición está el interruptor
-        var estadoAire = 0; 
-
-        // 1. Función que detecta DÓNDE se ha hecho clic en la imagen
-        function calcularPosicionAire(event) {
-            var imagen = event.target;
-            var alturaTotal = imagen.clientHeight; // Altura real de la imagen en pantalla
-            var clickY = event.offsetY; // Coordenada vertical del clic dentro de la imagen
-
-            var tercio = alturaTotal / 3; // Dividimos la imagen en 3 partes iguales
-            var nuevoEstado = 0;
-
-            if (clickY < tercio) {
-                nuevoEstado = 0; // Clic en el tercio superior (Calor)
-            } else if (clickY < tercio * 2) {
-                nuevoEstado = 1; // Clic en el tercio central (Frío)
-            } else {
-                nuevoEstado = 2; // Clic en el tercio inferior (Ventilador)
-            }
-
-            // Si ha tocado una posición diferente a la actual, cambiamos todo
-            if (nuevoEstado !== estadoAire) {
-                actualizarInterfazAire(nuevoEstado);
-                enviar('aire', 'selector', nuevoEstado, ''); // Enviamos a ROS
-            }
-        }
-
-        // Función que solo cambia las imágenes (útil para cuando recibes de ROS)
-        function actualizarInterfazAire(nuevoEstado) {
-            estadoAire = nuevoEstado;
-            
-            // 1. Actualiza la imagen del interruptor grande
-            document.getElementById('img_aire').src = 'img/switch' + estadoAire + '.png';
-
-            // 2. Apaga todos los LEDs y enciende solo el correcto
-            for (var i = 0; i <= 2; i++) {
-                var led = document.getElementById('led_aire_' + i);
-                if (i === estadoAire) {
-                    led.src = 'img/led1.png'; // Estado Encendido
-                } else {
-                    led.src = 'img/led0.png'; // Estado Apagado
-                }
-            }
-        }
-
-        // 1. Se ejecuta EN TIEMPO REAL mientras arrastras el ratón (Visual)
-        function animarVelocimetro() {
-            var val = document.getElementById('rng_volumen').value;
-            
-            // Actualizamos el texto
-            document.getElementById('val_volumen').innerText = val;
-            
-            // Calculamos el ángulo y movemos la aguja
-            var angulo = (val / 100) * 360;
-            document.getElementById('img_aguja_velocidad').style.transform = 'rotate(' + angulo + 'deg)';
-        }
-
-        // 2. Se ejecuta SOLO AL SOLTAR el ratón (Comunicación con ROS)
-        function enviarVolumenROS() {
-            var val = document.getElementById('rng_volumen').value;
-            
-            // Enviamos el valor definitivo al servidor C++
-            enviar('volumen', 'dial', val, '');
-            console.log("Valor final enviado a ROS: " + val);
-        }
-
-        function cambiarSlider() {
-            var val = document.getElementById('rng_brillo').value;
-            document.getElementById('val_brillo').innerText = val;
-            enviar('brillo', 'slider', val, '');
-        }
-
-        function enviarTexto() {
-            var texto = document.getElementById('txt_input').value;
-            enviar('mensajes', 'display', 0, texto);
-        }
-
-        // Variables de estado
-        var esObservador = false;
-        var timeoutHighlight = null;
-
-        // --- FUNCIÓN PARA ALTERNAR ROLES ---
-        function cambiarRol() {
-            esObservador = !esObservador;
-            var btn = document.getElementById('btn_rol');
-            var contenedor = document.getElementById('contenedor_controles');
-
-            if (esObservador) {
-                btn.innerText = "👁️ Modo: Observador";
-                btn.style.background = "#FF9800";
-                contenedor.classList.add('bloqueo-interfaz');
-            } else {
-                btn.innerText = "✏️ Modo: Editor";
-                btn.style.background = "#4CAF50";
-                contenedor.classList.remove('bloqueo-interfaz');
-            }
-        }
-
-        // --- FUNCIÓN MATEMÁTICA PARA CUBRIR EL ELEMENTO (SIN DEFORMAR) ---
-        function mostrarHighlight(idElementoHTML) {
-            if (!esObservador) return; 
-
-            var elemento = document.getElementById(idElementoHTML);
-            if (!elemento) return; 
-
-            var highlight = document.getElementById('img_highlight');
-            var rect = elemento.getBoundingClientRect();
-
-            // 1. Cálculo del diámetro necesario (Teorema de Pitágoras)
-            var diametro = Math.sqrt(Math.pow(rect.width, 2) + Math.pow(rect.height, 2));
-
-            // 2. Cálculo del centro absoluto del componente en la pantalla
-            var centroX = rect.left + (rect.width / 2) + window.scrollX;
-            var centroY = rect.top + (rect.height / 2) + window.scrollY;
-
-            // 3. Aplicación de dimensiones cuadradas y centrado
-            highlight.style.width = diametro + 'px';
-            highlight.style.height = diametro + 'px';
-            highlight.style.left = (centroX - (diametro / 2)) + 'px';
-            highlight.style.top = (centroY - (diametro / 2)) + 'px';
-
-            // 4. Activación visual
-            highlight.classList.add('highlight-activo');
-
-            if (timeoutHighlight) clearTimeout(timeoutHighlight);
-            
-            timeoutHighlight = setTimeout(function() {
-                highlight.classList.remove('highlight-activo');
-            }, 2000); 
-        }
-
-        // --- INICIALIZACIÓN VISUAL AL CARGAR LA PÁGINA ---
-        // Esto asegura que todas las agujas y esferas se coloquen en su posición 
-        // correcta leyendo los valores por defecto del HTML nada más abrir la web.
-        window.onload = function() {
-            // Coloca la aguja del velocímetro en el 50% (Izquierda)
-            if (typeof animarVelocimetro === "function") {
-                animarVelocimetro(); 
-            }
-            
-            // Coloca el altímetro y su fondo correcto en el 0% (Arriba)
-            if (typeof animarAltimetro === "function") {
-                animarAltimetro(); 
-            }
-
-            // Coloca la ruleta del brillo en su posición inicial (75%)
-            if (typeof actualizarInterfazBrillo === "function") {
-                actualizarInterfazBrillo(brilloValor, brilloAngulo);
-            }
-        };
-
-    </script>
 </body>
 </html>

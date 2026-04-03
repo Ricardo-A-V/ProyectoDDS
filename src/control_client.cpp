@@ -9,7 +9,6 @@ int main(int argc, char **argv)
 {
   rclcpp::init(argc, argv);
 
-  // Uso: control_client <nombre> <tipo> <valor>
   if (argc < 4)
   {
     RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "Uso: control_client <nombre> <tipo> <valor>");
@@ -23,20 +22,16 @@ int main(int argc, char **argv)
   request->name = argv[1];
   request->type = argv[2];
 
-  // LÓGICA DE PARSEO: ¿Es número o texto?
-  std::string tipo = request->type;
+  // --- DATA PARSING ---
+  std::string type = request->type;
 
-  if (tipo == "display")
+  if (type == "display")
   {
-    // Si es display, el tercer argumento es TEXTO
-    // (Si hay espacios en el comando, coge solo la primera palabra,
-    // para frases completas habría que usar comillas en la terminal)
     request->text_value = argv[3];
     request->int_value = 0;
   }
   else
   {
-    // Para el resto, el tercer argumento es un NÚMERO
     request->int_value = atoll(argv[3]);
     request->text_value = "";
   }
@@ -49,9 +44,10 @@ int main(int argc, char **argv)
   }
 
   auto result_future = client->async_send_request(request);
+
   if (rclcpp::spin_until_future_complete(node, result_future) == rclcpp::FutureReturnCode::SUCCESS)
   {
-    // Éxito silencioso para no ensuciar la terminal del cliente
+    // Ejecución silenciosa en caso de éxito
   }
   else
   {

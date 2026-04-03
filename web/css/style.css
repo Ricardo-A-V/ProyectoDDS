@@ -1,0 +1,135 @@
+/* --- BASE & TYPOGRAPHY --- */
+body { 
+    font-family: 'Segoe UI', sans-serif; 
+    background-color: #111; 
+    color: white; 
+    text-align: center; 
+    padding: 20px; 
+    user-select: none;         
+    -webkit-user-select: none; 
+    -moz-user-select: none;    
+    -ms-user-select: none;     
+}
+
+h2 { 
+    margin-top: 0; 
+    color: #888; 
+    font-size: 13px; 
+    text-transform: uppercase; 
+    letter-spacing: 1px; 
+    margin-bottom: 15px;
+}
+
+/* --- GRID SYSTEM --- */
+.container { 
+    display: grid; 
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 20px; 
+    max-width: 900px; 
+    margin: auto; 
+}
+
+.card { 
+    background: transparent; 
+    border: none; 
+    padding: 10px; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end; 
+}
+
+/* --- GLOBAL UI ELEMENTS --- */
+button { 
+    padding: 10px 20px; 
+    font-size: 16px; 
+    cursor: pointer; 
+    border-radius: 5px; 
+    border: none; 
+    width: 100%; 
+    margin-top: 10px; 
+}
+
+#display_box { 
+    background: #000; 
+    color: #00ff00; 
+    font-family: monospace; 
+    padding: 10px; 
+    border-radius: 5px; 
+    border: 1px solid #555; 
+    min-height: 20px; 
+}
+
+.status { 
+    margin-top: 20px; 
+    font-size: 12px; 
+    color: #888; 
+}
+
+/* Excepción: Permitir la selección de texto dentro de los inputs */
+input[type="text"] {
+    user-select: auto;
+    -webkit-user-select: auto;
+    -moz-user-select: auto;
+    -ms-user-select: auto;
+}
+
+/* Prevenir el arrastre nativo de imágenes */
+img {
+    user-drag: none;
+    -webkit-user-drag: none;
+    -khtml-user-drag: none;
+    -moz-user-drag: none;
+    -o-user-drag: none;
+}
+
+/* --- FULLSCREEN FOCUS MODE (ZOOM) --- */
+.instrument-focused {
+    position: fixed !important; 
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) scale(1.8) !important; 
+    z-index: 10000 !important; 
+    background: #111 !important; 
+    border: 1px solid #4CAF50 !important; 
+    border-radius: 15px !important;
+    padding: 30px !important;
+    box-shadow: 0 0 50px rgba(0,0,0,0.9) !important;
+    transition: all 0.2s ease-in-out; 
+}
+
+body.focus-mode::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(17, 17, 17, 1); 
+    z-index: 9999; 
+}
+
+.btn-close-zoom {
+    position: absolute;
+    top: -15px;  
+    right: -15px; 
+    width: 35px;
+    height: 35px;
+    background: #e74c3c;
+    color: white;
+    border: 2px solid #111; 
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001; 
+    padding: 0;
+    margin: 0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    transition: background 0.2s, transform 0.1s;
+}
+
+.btn-close-zoom:hover {
+    background: #c0392b;
+    transform: scale(1.1);
+}

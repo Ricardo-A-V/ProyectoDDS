@@ -1,4 +1,5 @@
-string name          # Quién ha cambiado
-string type          # Tipo de elemento
-int64 int_value      # Nuevo valor numérico
-string text_value    # Nuevo valor de texto
+# --- PAYLOAD ---
+string name          # Identificador del elemento modificado
+string type          # Clasificación funcional
+int64 int_value      # Estado numérico actualizado
+string text_value    # Estado de texto actualizado
