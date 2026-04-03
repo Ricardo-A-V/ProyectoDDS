@@ -66,11 +66,11 @@ void draw_bar(int value, char symbol)
 void draw_dashboard()
 {
     std::cout << "\033[2J\033[H";
-    std::cout << "==================================================================" << std::endl;
-    std::cout << "              SISTEMA DE CONTROL (CON PUBLISHER)                  " << std::endl;
-    std::cout << "==================================================================" << std::endl;
-    std::cout << " Elemento             | Tipo         | Estado Visual " << std::endl;
-    std::cout << "----------------------|--------------|----------------------------" << std::endl;
+    std::cout << "==========================================================================" << std::endl;
+    std::cout << "                            SISTEMA DE CONTROL                            " << std::endl;
+    std::cout << "==========================================================================" << std::endl;
+    std::cout << " Elemento             | Tipo                 | Estado Visual " << std::endl;
+    std::cout << "----------------------|----------------------|----------------------------" << std::endl;
 
     if (ui_states.empty())
         std::cout << " (Esperando elementos...)" << std::endl;
@@ -78,7 +78,7 @@ void draw_dashboard()
     for (auto const &[name, data] : ui_states)
     {
         std::cout << " " << std::left << std::setw(20) << name << " | ";
-        std::cout << std::left << std::setw(12) << data.type << " | ";
+        std::cout << std::left << std::setw(20) << data.type << " | ";
 
         if (data.type == "push_button")
         {
@@ -112,7 +112,7 @@ void draw_dashboard()
         }
         std::cout << std::endl;
     }
-    std::cout << "==================================================================" << std::endl;
+    std::cout << "==========================================================================" << std::endl;
     std::cout << std::flush;
 }
 
