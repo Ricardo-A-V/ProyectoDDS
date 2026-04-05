@@ -33,11 +33,16 @@ h2 {
 
 /* --- PAN & ZOOM CANVAS --- */
 #controls_container {
-    padding: 60px 20px; /* Reducido para ajustarse a la falta de título */
-    display: inline-block; 
-    min-width: 100vw;
+    position: absolute; 
+    top: 0;
+    left: 0;
+    width: 100vw;  /* CRÍTICO: La caja ahora ocupa todo el monitor */
+    height: 100vh;
+    display: flex;
+    justify-content: center; /* Centra la cuadrícula horizontalmente */
+    align-items: center;     /* Centra la cuadrícula verticalmente */
     transition: transform 0.2s ease-out;
-    transform-origin: 0 0; /* CAMBIO CRÍTICO: De center top a 0 0 */
+    transform-origin: 0 0; 
     will-change: transform;
 }
 
@@ -45,9 +50,8 @@ h2 {
 .container { 
     display: grid; 
     grid-template-columns: repeat(3, 1fr); 
-    gap: 20px; 
-    max-width: 900px; 
-    margin: auto; 
+    gap: 30px; 
+    /* Hemos eliminado el width: max-content, Flexbox se encarga ahora */
 }
 
 .card { 

@@ -1,4 +1,4 @@
-// --- GLOBAL PAN & ZOOM LOGIC ---
+// --- MOTOR DE CÁMARA 2D (PAN & ZOOM) ---
 let globalZoom = 1;
 let panOffsetX = 0;
 let panOffsetY = 0;
@@ -9,35 +9,45 @@ let startPanY = 0;
 const dashboardContainer = document.getElementById('controls_container');
 const btnZoomOut = document.getElementById('btn_zoom_out');
 
+// --- BLINDAJE DE CSS ---
+if (dashboardContainer) {
+    dashboardContainer.style.position = 'absolute';
+    dashboardContainer.style.top = '0';
+    dashboardContainer.style.left = '0';
+    dashboardContainer.style.width = 'max-content';
+    dashboardContainer.style.transformOrigin = '0 0'; 
+}
+
+// 1. Calcula límites y aplica transformación
 function applyPanZoom() {
     const windowW = window.innerWidth;
     const windowH = window.innerHeight;
     
+    // Tamaño real de la interfaz tras aplicar la lupa
     const scaledW = dashboardContainer.offsetWidth * globalZoom;
     const scaledH = dashboardContainer.offsetHeight * globalZoom;
 
-    // Margen de holgura para que los bordes no sean un muro seco
-    // Si estamos a tamaño normal (1.0), quitamos el margen para que se sienta estático.
-    const margin = globalZoom > 1.0 ? 80 : 0; 
+    // --- MARGEN DE HOLGURA (OVERSCROLL) ---
+    // Aumentado a 250px para permitir desplazarse más allá de los bordes.
+    // Cámbialo aquí si necesitas más o menos espacio libre.
+    const margenArrastre = 250; 
 
     // LÍMITES HORIZONTALES
     if (scaledW <= windowW) {
-        // Centrar automáticamente si cabe en la pantalla
-        panOffsetX = (windowW - scaledW) / 2;
+        panOffsetX = (windowW - scaledW) / 2; 
     } else {
-        const minX = windowW - scaledW - margin;
-        const maxX = margin;
+        const minX = windowW - scaledW - margenArrastre;
+        const maxX = margenArrastre;
         if (panOffsetX < minX) panOffsetX = minX;
         if (panOffsetX > maxX) panOffsetX = maxX;
     }
 
     // LÍMITES VERTICALES
     if (scaledH <= windowH) {
-        // Pegar arriba si cabe en la pantalla
-        panOffsetY = 0;
+        panOffsetY = (windowH - scaledH) / 2;
     } else {
-        const minY = windowH - scaledH - margin;
-        const maxY = margin;
+        const minY = windowH - scaledH - margenArrastre;
+        const maxY = margenArrastre;
         if (panOffsetY < minY) panOffsetY = minY;
         if (panOffsetY > maxY) panOffsetY = maxY;
     }
@@ -45,30 +55,24 @@ function applyPanZoom() {
     dashboardContainer.style.transform = `translate(${panOffsetX}px, ${panOffsetY}px) scale(${globalZoom})`;
 }
 
-// Lógica unificada para el Zoom centrada en pantalla
+// 2. Lógica de Zoom hacia el centro del monitor
 function changeZoom(delta) {
     const oldZoom = globalZoom;
     globalZoom += delta;
     
-    // Bloqueo estricto del zoom mínimo al tamaño real (1.0)
     if (globalZoom <= 1.0) globalZoom = 1.0;
-    if (globalZoom > 3.0) globalZoom = 3.0; // Límite máximo de zoom
+    if (globalZoom > 3.0) globalZoom = 3.0;
 
-    // Gestión visual del botón de "Alejar"
     if (btnZoomOut) {
-        if (globalZoom <= 1.0) {
-            btnZoomOut.style.opacity = "0.3";
-            btnZoomOut.style.cursor = "not-allowed";
-        } else {
-            btnZoomOut.style.opacity = "1";
-            btnZoomOut.style.cursor = "pointer";
-        }
+        btnZoomOut.style.opacity = globalZoom <= 1.0 ? "0.3" : "1";
+        btnZoomOut.style.cursor = globalZoom <= 1.0 ? "not-allowed" : "pointer";
     }
 
-    // Magia matemática: Hace que el zoom vaya hacia el CENTRO de tu pantalla actual,
-    // en lugar de enviarte hacia la esquina superior izquierda.
+    if (globalZoom === oldZoom) return; 
+
     const centerX = window.innerWidth / 2;
     const centerY = window.innerHeight / 2;
+
     panOffsetX = centerX - (centerX - panOffsetX) * (globalZoom / oldZoom);
     panOffsetY = centerY - (centerY - panOffsetY) * (globalZoom / oldZoom);
 
@@ -76,29 +80,33 @@ function changeZoom(delta) {
 }
 
 function zoomInUI() { changeZoom(0.2); }
-function zoomOutUI() { if (globalZoom > 1.0) changeZoom(-0.2); }
+function zoomOutUI() { changeZoom(-0.2); }
 
 function resetViewUI() {
     globalZoom = 1;
-    changeZoom(0); // Forzamos un refresco con valor delta 0
+    dashboardContainer.style.transition = 'transform 0.2s ease-out';
+    if (btnZoomOut) {
+        btnZoomOut.style.opacity = "0.3";
+        btnZoomOut.style.cursor = "not-allowed";
+    }
+    applyPanZoom();
 }
 
-// Inicializar la vista y botones al cargar
 window.addEventListener('DOMContentLoaded', resetViewUI);
+window.addEventListener('resize', () => {
+    dashboardContainer.style.transition = 'none';
+    applyPanZoom();
+});
 
-// --- LÓGICA DE ARRASTRE ---
+// 3. Lógica de Arrastre Fluido
 document.addEventListener('mousedown', function(e) {
-    if (e.target.tagName === 'BUTTON' || 
-        e.target.tagName === 'INPUT' || 
-        e.target.tagName === 'IMG' || 
-        e.target.closest('#status_monitor_container') || 
-        e.target.closest('#panzoom_controls')) { 
+    if (e.target.closest('button, input, .switch, .hvac-img, .dial-img, .gauge-controls, #status_monitor_container, #panzoom_controls')) { 
         return; 
     }
 
-    // Si estamos en tamaño normal y el contenido cabe en pantalla, bloqueamos el arrastre visual para mayor firmeza
     const scaledW = dashboardContainer.offsetWidth * globalZoom;
     const scaledH = dashboardContainer.offsetHeight * globalZoom;
+    
     if (globalZoom === 1.0 && scaledW <= window.innerWidth && scaledH <= window.innerHeight) {
         return;
     }
@@ -115,7 +123,7 @@ document.addEventListener('mousemove', function(e) {
     if (!isPanning) return;
     panOffsetX = e.clientX - startPanX;
     panOffsetY = e.clientY - startPanY;
-    applyPanZoom();
+    applyPanZoom(); 
 });
 
 document.addEventListener('mouseup', stopPanning);

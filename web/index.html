@@ -120,6 +120,12 @@
         </div>
     </div>
 
+    <div id="panzoom_controls">
+        <button class="btn-zoom" onclick="zoomInUI()" title="Acercar">🔎➕</button>
+        <button class="btn-zoom" onclick="resetViewUI()" title="Centrar">🔄</button>
+        <button class="btn-zoom" id="btn_zoom_out" onclick="zoomOutUI()" title="Alejar">🔎➖</button>
+    </div>
+
     <div id="status_monitor_container">
         <button id="btn_toggle_monitor" onclick="toggleMonitor()">📊 Monitor de Estados ▲</button>
         <div id="monitor_content"></div>
@@ -129,6 +135,7 @@
     <script src="js/ros_connection.js"></script>
 
     <script src="js/components/utils.js"></script>
+    <script src="js/components/panzoom.js"></script>
     <script src="js/components/simple_inputs.js"></script>
     <script src="js/components/dial_brightness.js"></script>
     <script src="js/components/speedometer.js"></script>
