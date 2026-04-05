@@ -11,120 +11,131 @@
 </head>
 <body>
 
-    <h1>Panel de Control ROS 2</h1>
-    
-    <button onclick="changeIP()" style="position: absolute; top: 15px; left: 15px; width: auto; margin: 0; padding: 8px 12px; font-size: 12px; background: #444; color: #ddd; border: 1px solid #666; border-radius: 4px; cursor: pointer; z-index: 1000;">
-        📡 Cambiar IP
-    </button>
+    <div style="position: fixed; top: 15px; left: 15px; z-index: 1001; display: flex; align-items: center; gap: 15px;">
+        <button onclick="changeIP()" style="width: auto; margin: 0; padding: 8px 12px; font-size: 12px; background: #444; color: #ddd; border: 1px solid #666; border-radius: 4px; cursor: pointer;">
+            📡 Cambiar IP
+        </button>
+        <div class="status" id="status_indicator" style="margin: 0; white-space: nowrap; font-size: 12px; color: #888; font-weight: bold;">Desconectado...</div>
+    </div>
 
-    <button id="btn_role" onclick="toggleRole()" style="position: absolute; top: 50px; left: 15px; width: auto; padding: 8px 12px; font-size: 12px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; z-index: 1000;">
+    <button id="btn_role" onclick="toggleRole()" style="position: fixed; top: 55px; left: 15px; width: auto; padding: 8px 12px; font-size: 12px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; z-index: 1001;">
         ✏️ Modo: Editor
     </button>
 
     <div id="highlight_overlay" class="highlight-overlay"></div>
     
-    <div class="container" id="controls_container">
+    <div id="controls_container">
+        <div class="container" style="margin-top: 80px;">
+            <div class="card" ondblclick="focusInstrument(this)">
+                <button id="btn_bell" class="btn-push ros-component" data-topic="bell" data-type="push_button" data-fixed="0"
+                    onmousedown="sendData('bell', 'push_button', 1, '')" 
+                    onmouseup="sendData('bell', 'push_button', 0, '')">
+                    🔔 TIMBRE
+                </button>
+            </div>
 
-        <div class="card" ondblclick="focusInstrument(this)">
-            <h2>Pulsador (Timbre)</h2>
-            <p>Mantener pulsado</p>
-            <button id="btn_bell" class="btn-push ros-component" data-topic="bell" data-type="push_button" data-fixed="0"
-                onmousedown="sendData('bell', 'push_button', 1, '')" 
-                onmouseup="sendData('bell', 'push_button', 0, '')">
-                🔔 TIMBRE
-            </button>
-        </div>
+            <div class="card" ondblclick="focusInstrument(this)">
+                <label class="switch" id="light_switch_container">
+                    <input type="checkbox" id="chk_light" class="ros-component" data-topic="light" data-type="toggle_button" onchange="toggleLight()">
+                    <span class="slider-switch"></span>
+                </label>
+            </div>
 
-        <div class="card" ondblclick="focusInstrument(this)">
-            <h2>Interruptor (Luz)</h2>
-            <label class="switch" id="light_switch_container">
-                <input type="checkbox" id="chk_light" class="ros-component" data-topic="light" data-type="toggle_button" onchange="toggleLight()">
-                <span class="slider-switch"></span>
-            </label>
-            <p id="lbl_light">OFF</p>
-        </div>
-
-        <div class="card" ondblclick="focusInstrument(this)">
-            <h2>Selector (Aire)</h2>
-            <div id="hvac_container" class="hvac-container ros-component" data-topic="hvac" data-type="selector" data-global-var="hvacState">
-                <img id="img_hvac" class="hvac-img" src="img/switch0.png" onclick="calculateHvacPosition(event)" alt="Interruptor Aire">
-                
-                <div class="hvac-labels">
-                    <div class="led-row">
-                        <img id="led_hvac_0" class="led-img" src="img/led1.png">
-                        <span>Calor</span>
-                    </div>
-                    <div class="led-row">
-                        <img id="led_hvac_1" class="led-img" src="img/led0.png">
-                        <span>Frío</span>
-                    </div>
-                    <div class="led-row">
-                        <img id="led_hvac_2" class="led-img" src="img/led0.png">
-                        <span>Ventilador</span>
+            <div class="card" ondblclick="focusInstrument(this)">
+                <div id="hvac_container" class="hvac-container ros-component" data-topic="hvac" data-type="selector" data-global-var="hvacState">
+                    <img id="img_hvac" class="hvac-img" src="img/switch0.png" onclick="calculateHvacPosition(event)" alt="Interruptor Aire">
+                    <div class="hvac-labels">
+                        <div class="led-row">
+                            <img id="led_hvac_0" class="led-img" src="img/led1.png">
+                            <span>Calor</span>
+                        </div>
+                        <div class="led-row">
+                            <img id="led_hvac_1" class="led-img" src="img/led0.png">
+                            <span>Frío</span>
+                        </div>
+                        <div class="led-row">
+                            <img id="led_hvac_2" class="led-img" src="img/led0.png">
+                            <span>Ventilador</span>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="card" ondblclick="focusInstrument(this)">
-            <h2>Ruleta (Volumen) -> Test Velocidad</h2>
-            <input type="range" min="0" max="100" value="50" id="rng_volume" class="ros-component" data-topic="volume" data-type="dial"
-                   oninput="animateSpeedometer()" 
-                   onchange="sendVolumeToROS()">
-            <p>Valor: <span id="val_volume">50</span></p>
+            <div class="card" ondblclick="focusInstrument(this)">
+                <div class="gauge-container ros-component" data-topic="volume" data-type="dial" data-global-var="volumeValue">
+                    <img src="img/vspeed.png" class="gauge-bg" alt="Fondo Velocímetro">
+                    <img id="img_speed_needle" src="img/vspeedhandle.png" class="gauge-needle" alt="Aguja">
+                    
+                    <div class="gauge-controls">
+                        <div class="control-row">
+                            <button class="btn-arrow" onmousedown="startVolumeAdjust(-1, event)" onmouseup="stopVolumeAdjust()" onmouseleave="stopVolumeAdjust()">&lt;</button>
+                            <span id="val_disp_volume">50,00</span>
+                            <button class="btn-arrow" onmousedown="startVolumeAdjust(1, event)" onmouseup="stopVolumeAdjust()" onmouseleave="stopVolumeAdjust()">&gt;</button>
+                        </div>
+                        <div class="control-row" style="color: #888;">
+                            <button class="btn-arrow" onmousedown="startVolumeStepAdjust(-1, event)" onmouseup="stopVolumeStepAdjust()" onmouseleave="stopVolumeStepAdjust()">&lt;</button>
+                            <span id="step_disp_volume">01,00</span>
+                            <button class="btn-arrow" onmousedown="startVolumeStepAdjust(1, event)" onmouseup="stopVolumeStepAdjust()" onmouseleave="stopVolumeStepAdjust()">&gt;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-            <div class="gauge-container">
-                <img src="img/vspeed.png" class="gauge-bg" alt="Fondo Velocímetro">
-                <img id="img_speed_needle" src="img/vspeedhandle.png" class="gauge-needle" alt="Aguja">
+            <div class="card" ondblclick="focusInstrument(this)">
+                <div class="dial-wrapper ros-component" data-topic="brightness" data-type="slider" data-global-var="brightnessValue">
+                    <img id="img_brightness_dial" src="img/dial.png" class="dial-img" alt="Dial Brillo"
+                         onmousedown="startDialRotation(event)" 
+                         onmouseup="stopDialRotation()" 
+                         onmouseleave="stopDialRotation()">
+                </div>
+            </div>
+
+            <div class="card" ondblclick="focusInstrument(this)">
+                <div class="gauge-container ros-component" data-topic="altitude" data-type="slider" data-global-var="altimeterValue">
+                    <img id="img_altimeter_bg" src="img/altimeter01.png" class="gauge-bg" alt="Fondo Altímetro">
+                    <img id="img_altimeter_needle" src="img/altimeterhandle.png" class="gauge-needle" alt="Aguja Altímetro">
+                    
+                    <div class="gauge-controls">
+                        <div class="control-row">
+                            <button class="btn-arrow" onmousedown="startAltimeterAdjust(-1, event)" onmouseup="stopAltimeterAdjust()" onmouseleave="stopAltimeterAdjust()">&lt;</button>
+                            <span id="val_disp_altitude">00,00</span>
+                            <button class="btn-arrow" onmousedown="startAltimeterAdjust(1, event)" onmouseup="stopAltimeterAdjust()" onmouseleave="stopAltimeterAdjust()">&gt;</button>
+                        </div>
+                        <div class="control-row" style="color: #888;">
+                            <button class="btn-arrow" onmousedown="startAltimeterStepAdjust(-1, event)" onmouseup="stopAltimeterStepAdjust()" onmouseleave="stopAltimeterStepAdjust()">&lt;</button>
+                            <span id="step_disp_altitude">01,00</span>
+                            <button class="btn-arrow" onmousedown="startAltimeterStepAdjust(1, event)" onmouseup="stopAltimeterStepAdjust()" onmouseleave="stopAltimeterStepAdjust()">&gt;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" ondblclick="focusInstrument(this)">
+                <div id="display_box" class="ros-component" data-topic="messages" data-type="display">Sistema Listo</div>
+                <div style="margin-top:10px; display:flex; gap:10px; width:100%;">
+                    <input type="text" id="txt_input" placeholder="..." style="flex-grow:1; color: black; font-weight: bold; padding: 5px;">
+                    <button style="width:30%; padding:5px; margin-top:0;" onclick="sendTextMessage()">Enviar</button>
+                </div>
             </div>
         </div>
-
-        <div class="card" ondblclick="focusInstrument(this)">
-            <h2>Dial (Brillo)</h2>
-            <div class="dial-wrapper ros-component" data-topic="brightness" data-type="slider" data-global-var="brightnessValue">
-                <img id="img_brightness_dial" src="img/dial.png" class="dial-img" alt="Dial Brillo"
-                     onmousedown="startDialRotation(event)" 
-                     onmouseup="stopDialRotation()" 
-                     onmouseleave="stopDialRotation()">
-                <p>Valor: <span id="val_brightness">0</span></p>
-            </div>
-        </div>
-
-        <div class="card" ondblclick="focusInstrument(this)">
-            <h2>Altímetro (Altura)</h2>
-            <input type="range" min="0" max="100" value="0" id="rng_altitude" class="ros-component" data-topic="altitude" data-type="slider"
-                   oninput="animateAltimeter()" 
-                   onchange="sendAltitudeToROS()">
-            <p>Altura: <span id="val_altitude">0</span></p>
-
-            <div class="gauge-container">
-                <img id="img_altimeter_bg" src="img/altimeter01.png" class="gauge-bg" alt="Fondo Altímetro">
-                <img id="img_altimeter_needle" src="img/altimeterhandle.png" class="gauge-needle" alt="Aguja Altímetro">
-            </div>
-        </div>
-
-        <div class="card" ondblclick="focusInstrument(this)">
-            <h2>Pantalla Texto</h2>
-            <div id="display_box" class="ros-component" data-topic="messages" data-type="display">Sistema Listo</div>
-            <div style="margin-top:10px;">
-                <input type="text" id="txt_input" placeholder="Escribe algo..." style="width:60%">
-                <button style="width:30%; padding:5px; margin-top:0;" onclick="sendTextMessage()">Enviar</button>
-            </div>
-        </div>
-
     </div>
 
     <div id="status_monitor_container">
         <button id="btn_toggle_monitor" onclick="toggleMonitor()">📊 Monitor de Estados ▲</button>
-        <div id="monitor_content">
-            </div>
+        <div id="monitor_content"></div>
     </div>
-
-    <div class="status" id="status_indicator">Desconectado...</div>
 
     <script src="js/ui_controls.js"></script>
     <script src="js/ros_connection.js"></script>
-    <script src="js/instruments_logic.js"></script>
+
+    <script src="js/components/utils.js"></script>
+    <script src="js/components/simple_inputs.js"></script>
+    <script src="js/components/dial_brightness.js"></script>
+    <script src="js/components/speedometer.js"></script>
+    <script src="js/components/altimeter.js"></script>
+    <script src="js/components/hvac.js"></script>
+    
+    <script src="js/components/init.js"></script>
 
 </body>
 </html>

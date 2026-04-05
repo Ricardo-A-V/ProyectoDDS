@@ -87,14 +87,11 @@ listener.subscribe(function(message) {
         monitorValue = message.int_value === 1 ? "1 (ON)" : "0 (OFF)";
         monitorClass = message.int_value === 1 ? "status-active" : "status-inactive";
     } 
-    else if (message.name === 'volume') {
-        var rngVol = document.getElementById('rng_volume');
-        var valVol = document.getElementById('val_volume');
-        if (rngVol) rngVol.value = message.int_value;
-        if (valVol) valVol.innerText = message.int_value;
-        if (typeof animateSpeedometer === "function") animateSpeedometer(true);
-        modifiedElementId = 'rng_volume';
-    } 
+    else if (message.name === 'volumen' || message.name === 'volume') {
+        if (typeof setVolumeFromROS === "function") setVolumeFromROS(message.int_value);
+        modifiedElementId = 'img_speed_needle';
+        monitorValue = message.int_value + "%";
+    }
     else if (message.name === 'brightness') {
         brightnessValue = message.int_value;
         brightnessAngle = (brightnessValue / 100) * 360;
@@ -124,11 +121,10 @@ listener.subscribe(function(message) {
         monitorValue = message.int_value === 1 ? "1 (ON)" : "0 (OFF)";
         monitorClass = message.int_value === 1 ? "status-active" : "status-inactive";
     }
-    else if (message.name === 'altitude') {
-        var rngAlt = document.getElementById('rng_altitude');
-        if (rngAlt) rngAlt.value = message.int_value;
-        if (typeof animateAltimeter === "function") animateAltimeter(true);
-        modifiedElementId = 'rng_altitude';
+    else if (message.name === 'altura' || message.name === 'altitude') {
+        if (typeof setAltitudeFromROS === "function") setAltitudeFromROS(message.int_value);
+        modifiedElementId = 'img_altimeter_needle';
+        monitorValue = message.int_value + "%";
     }
     else if (message.name === 'messages') {
         var display = document.getElementById('display_box');

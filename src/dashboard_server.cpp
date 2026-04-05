@@ -162,9 +162,13 @@ void handle_request(
 
     if (data.type == "dial" || data.type == "slider")
     {
+        // Regla universal: Nada puede tener un valor negativo
         if (data.int_val < 0)
             data.int_val = 0;
-        if (data.int_val > 100)
+
+        // Regla de límite superior:
+        // Aplicar tope de 100 a todo EXCEPTO al altímetro (que puede subir infinitamente)
+        if (request->name != "altitude" && data.int_val > 100)
             data.int_val = 100;
     }
 

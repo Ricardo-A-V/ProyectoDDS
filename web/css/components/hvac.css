@@ -1,0 +1,6 @@
+/* --- HVAC SELECTOR --- */
+.hvac-container { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 15px; }
+.hvac-img { width: 100px; cursor: pointer; }
+.hvac-labels { display: flex; flex-direction: column; justify-content: space-around; height: 100px; font-size: 18px; font-weight: bold; color: #777; }
+.led-row { display: flex; align-items: center; gap: 10px; }
+.led-img { width: 25px; height: 25px; }

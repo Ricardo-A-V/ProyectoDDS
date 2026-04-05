@@ -91,7 +91,7 @@ function focusInstrument(element) {
     
     closeFocus();
 
-    // Create a "Ghost Clone" to maintain the CSS grid layout
+    // 1. Create a "Ghost Clone" to maintain the CSS grid layout
     var clone = element.cloneNode(true);
     
     var originalInputs = element.querySelectorAll('input');
@@ -108,7 +108,12 @@ function focusInstrument(element) {
     clone.style.pointerEvents = 'none'; 
     clone.style.opacity = '0.5'; 
     
+    // Insertamos el clon en el grid para guardar el sitio
     element.parentNode.insertBefore(clone, element);
+
+    // 2. EXTRAEMOS EL ORIGINAL AL BODY 
+    // Esto rompe la "cárcel" del transform del panzoom y lo pone por encima de la capa negra
+    document.body.appendChild(element);
 
     element.classList.add('instrument-focused');
     document.body.classList.add('focus-mode');
@@ -136,7 +141,11 @@ function closeFocus() {
     if (closeBtn) closeBtn.remove();
     
     var clone = document.querySelector('.ghost-clone');
-    if (clone) clone.remove();
+    if (clone) {
+        // 3. DEVOLVEMOS EL ORIGINAL A SU SITIO EN EL GRID
+        clone.parentNode.insertBefore(element, clone);
+        clone.remove();
+    }
 }
 
 document.addEventListener('keydown', function(event) {

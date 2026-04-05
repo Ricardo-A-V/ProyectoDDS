@@ -1,0 +1,51 @@
+/* --- GAUGES (Speedometer / Altimeter) BASE --- */
+.gauge-container { position: relative; width: 200px; height: auto; margin: 20px auto; }
+.gauge-bg { width: 100%; height: auto; display: block; }
+.gauge-needle { position: absolute; top: 0; left: 0; width: 100%; height: auto; transition: transform 0.3s ease-out; }
+
+/* --- GAUGES DIGITAL CONTROLS (Hidden by default) --- */
+.gauge-controls {
+    display: none; 
+    position: absolute;
+    bottom: -100px; 
+    right: -70px;
+    background: rgba(10, 10, 10, 0.95);
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 10px 15px;
+    flex-direction: column;
+    gap: 10px;
+    font-family: 'Courier New', Courier, monospace;
+    z-index: 10;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.9);
+}
+
+.instrument-focused .gauge-controls { 
+    display: flex;
+}
+
+.control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    color: #0f0; 
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.btn-arrow {
+    background: transparent;
+    color: inherit; 
+    border: none;
+    padding: 0;
+    margin: 0;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    width: auto;
+    transition: color 0.1s, transform 0.1s;
+}
+
+.btn-arrow:hover { color: #fff; }
+.btn-arrow:active { transform: scale(0.8); }
