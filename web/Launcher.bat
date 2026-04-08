@@ -15,7 +15,7 @@ start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Second
 
 :: 2. Arrancar el contenedor de Docker en primer plano (mantener este comando)
 :: docker run -d --rm --name panel_ros2 -p 9090:9090 ricardoav/proyecto_dds:latest
-docker run -it --rm -p 9090:9090 ricardoav/proyecto_dds:v14
+docker run -it --rm -p 9090:9090 ricardoav/proyecto_dds:latest
 
 :: 3. Mantener la terminal abierta al finalizar Docker
 
