@@ -1,0 +1,62 @@
+/* --- CROSS JOYSTICKS --- */
+.cross-container {
+    position: absolute;
+    /* Valores por defecto, ajustar según el mockup */
+    top: 439px;
+    left: 192px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.crossh-container {
+    position: absolute;
+    /* Valores por defecto, ajustar según el mockup */
+    top: 447px;
+    left: 515px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* --- Bases --- */
+.cross-base {
+    position: relative;
+    width: 120px; /* Ajustar según tamaño real de la imagen */
+    z-index: 1;
+}
+
+.crossh-base {
+    position: relative;
+    width: 100px; /* Ajustar según tamaño real de la imagen */
+    z-index: 1;
+}
+
+/* --- Sticks --- */
+.cross-stick {
+    position: absolute;
+    z-index: 2;
+    cursor: pointer;
+    /* Centrado respecto al contenedor */
+    width: 95px; /* Ajustar según tamaño real de la imagen */
+    transition: transform 0.1s ease-out; /* Transición suave para el movimiento y pulsación */
+    transform-origin: center center;
+}
+
+.crossh-stick {
+    position: absolute;
+    z-index: 2;
+    cursor: pointer;
+    /* Centrado respecto al contenedor */
+    width: 130px; /* Ajustar según tamaño real de la imagen */
+    transition: transform 0.1s ease-out; /* Transición suave para el movimiento y pulsación */
+    transform-origin: center center;
+}
+
+.cross-stick:active {
+    cursor: grabbing;
+}
+
+.crossh-stick:active {
+    cursor: grabbing;
+}

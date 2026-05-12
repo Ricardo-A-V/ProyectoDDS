@@ -1,3 +1,22 @@
 /* --- BRIGHTNESS DIAL --- */
 .dial-wrapper { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 20px; }
 .dial-img { width: 150px; height: 150px; cursor: ew-resize; transition: transform 0.1s linear; user-select: none; }
+
+/* --- VISUAL DIALS ON BUTTON PANEL --- */
+.visual-dial {
+    position: absolute;
+    width: 70px;
+    cursor: ew-resize;
+    transition: transform 0.1s linear;
+    user-select: none;
+}
+
+#dial_dim {
+    top: 374px;
+    left: 99px;
+}
+
+#dial_lighting {
+    top: 195px;
+    left: 514px;
+}

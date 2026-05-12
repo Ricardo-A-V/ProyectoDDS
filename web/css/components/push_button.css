@@ -1,0 +1,133 @@
+/* Base styling for all push buttons */
+.push-button {
+    position: absolute;
+    cursor: pointer;
+}
+
+/* Specific position for event button 0 */
+#btn_event_0 {
+    width: 90px;
+    top: 37px;
+    left: 686px;
+}
+
+#btn_event_1 {
+    width: 90px;
+    top: 132px;
+    left: 686px;
+}
+
+#btn_event_2 {
+    width: 90px;
+    top: 231px;
+    left: 686px;
+}
+
+#btn_event_3 {
+    width: 90px;
+    top: 231px;
+    left: 540px;
+}
+
+#btn_event_4 {
+    width: 90px;
+    top: 231px;
+    left: 394px;
+}
+
+#btn_event_5 {
+    width: 90px;
+    top: 231px;
+    left: 248px;
+}
+
+#btn_event_6 {
+    width: 90px;
+    top: 231px;
+    left: 102px;
+}
+
+#btn_on_0 {
+    width: 78px;
+    top: 66px;
+    left: 114px;
+}
+
+#btn_on_1 {
+    width: 78px;
+    top: 66px;
+    left: 203px;
+}
+
+#btn_on_2 {
+    width: 78px;
+    top: 66px;
+    left: 292px;
+}
+
+#btn_on_3 {
+    width: 78px;
+    top: 66px;
+    left: 381px;
+}
+
+#btn_on_4 {
+    width: 78px;
+    top: 151px;
+    left: 114px;
+}
+
+#btn_on_5 {
+    width: 78px;
+    top: 151px;
+    left: 203px;
+}
+
+#btn_on_6 {
+    width: 78px;
+    top: 151px;
+    left: 292px;
+}
+
+#btn_on_7 {
+    width: 78px;
+    top: 151px;
+    left: 381px;
+}
+
+#btn_on_8 {
+    width: 78px;
+    top: 66px;
+    left: 525px;
+}
+
+#btn_on_9 {
+    width: 78px;
+    top: 346px;
+    left: 525px;
+}
+
+#btn_bite_0{
+    width: 78px;
+    top: 264px;
+    left: 86px;
+}
+
+#btn_bite_1{
+    width: 78px;
+    top: 310px;
+    left: 220px;
+}
+
+#btn_bite_2{
+    width: 78px;
+    top: 472px;
+    left: 382px;
+}
+
+#btn_lighting_red_0 {
+    width: 38px;
+    top: 287px;
+    left: 529px;
+}
+

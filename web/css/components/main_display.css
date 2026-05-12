@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+/* Main Virtual Display Container */
+.virtual-display-container {
+    position: absolute;
+    top: 60px; /* Posición ajustable */
+    left: 110px; /* Posición ajustable */
+    /* width: auto; si la imagen define el tamaño */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.virtual-display-container img {
+    pointer-events: none; /* La imagen es decorativa de fondo */
+    width: 500px; /* Tamaño ajustable según la imagen real */
+    height: auto;
+}
+
+/* Texto superpuesto estilo pixel y neón verde */
+.virtual-display-text {
+    position: absolute;
+    font-family: 'VT323', monospace;
+    font-size: 36px; /* Tamaño ajustable */
+    color: #0f0; /* Verde neón */
+    text-shadow: 
+        0 0 2px #0f0, 
+        0 0 4px #0f0, 
+        0 0 8px #02a002;
+    pointer-events: none; /* Para no bloquear clics si hubiera elementos debajo */
+    text-align: center;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    white-space: nowrap;
+}

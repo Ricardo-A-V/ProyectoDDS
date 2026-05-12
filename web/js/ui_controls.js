@@ -91,6 +91,27 @@ function focusInstrument(element) {
     
     closeFocus();
 
+    // --- NUEVO: CÁLCULO DE ESCALA DINÁMICA ---
+    var windowW = window.innerWidth;
+    var windowH = window.innerHeight;
+    var padding = 40; // Margen de seguridad en píxeles para que no toque los bordes
+    
+    // Calculamos cuánto podemos multiplicar el elemento sin salirnos de la pantalla
+    var scaleX = (windowW - padding) / element.offsetWidth;
+    var scaleY = (windowH - padding) / element.offsetHeight;
+    
+    // Elegimos el valor más restrictivo para evitar desbordes
+    var perfectScale = Math.min(scaleX, scaleY);
+    
+    // Limitamos el máximo a 1.8 para que los relojes pequeños no se vuelvan colosales
+    if (perfectScale > 1.8) {
+        perfectScale = 1.8;
+    }
+    
+    // Inyectamos la escala matemáticamente calculada en el CSS del elemento
+    element.style.setProperty('--focus-scale', perfectScale);
+    // -----------------------------------------
+
     // 1. Create a "Ghost Clone" to maintain the CSS grid layout
     var clone = element.cloneNode(true);
     

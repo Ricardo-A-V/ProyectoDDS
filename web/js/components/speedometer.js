@@ -1,74 +1,80 @@
-// --- SPEEDOMETER (VOLUME) LOGIC ---
-let volumeValue = 50;
-let volumeStep = 1;
-let volumeAdjustInterval = null;
-let volumeStepInterval = null;
+let speedValue = 0;
+let speedStep = 100; // Salto por defecto escalado para valores altos
+let speedAdjustInterval = null;
+let speedStepInterval = null;
 
 function formatGaugeNum(val) {
-    return Math.floor(val).toString().padStart(2, '0') + ",00";
+    // Se elimina el padStart para evitar formato extraño en números negativos y miles
+    return Math.floor(val).toString() + ",00";
 }
 
-// -- ADJUST STEP MAGNITUDE --
-function startVolumeStepAdjust(dir, e) {
+function startSpeedStepAdjust(dir, e) {
     if(e) e.stopPropagation();
-    adjustVolumeStep(dir);
-    if(volumeStepInterval) clearInterval(volumeStepInterval);
-    volumeStepInterval = setInterval(() => adjustVolumeStep(dir), 150);
+    adjustSpeedStep(dir);
+    if(speedStepInterval) clearInterval(speedStepInterval);
+    speedStepInterval = setInterval(() => adjustSpeedStep(dir), 150);
 }
 
-function stopVolumeStepAdjust() {
-    if (volumeStepInterval) clearInterval(volumeStepInterval);
+function stopSpeedStepAdjust() { 
+    clearInterval(speedStepInterval); 
 }
 
-function adjustVolumeStep(dir) {
-    volumeStep += dir;
-    if (volumeStep < 1) volumeStep = 1; 
-    if (volumeStep > 100) volumeStep = 100; 
+function adjustSpeedStep(dir) {
+    speedStep += (dir * 50); // Incrementos de 50 en 50
+    if (speedStep < 50) speedStep = 50; 
+    if (speedStep > 1000) speedStep = 1000; // Tope máximo del configurador de saltos
     
-    let disp = document.getElementById('step_disp_volume');
-    if(disp) disp.innerText = formatGaugeNum(volumeStep);
+    let disp = document.getElementById('step_disp_speed');
+    if(disp) disp.innerText = formatGaugeNum(speedStep);
 }
 
-// -- ADJUST ACTUAL VALUE --
-function startVolumeAdjust(dir, e) {
+function startSpeedAdjust(dir, e) {
     if(e) e.stopPropagation();
-    adjustVolume(dir);
-    if(volumeAdjustInterval) clearInterval(volumeAdjustInterval);
-    volumeAdjustInterval = setInterval(() => adjustVolume(dir), 150);
+    adjustSpeed(dir);
+    if(speedAdjustInterval) clearInterval(speedAdjustInterval);
+    speedAdjustInterval = setInterval(() => adjustSpeed(dir), 150);
 }
 
-function stopVolumeAdjust() {
-    if (volumeAdjustInterval) clearInterval(volumeAdjustInterval);
+function stopSpeedAdjust() { 
+    clearInterval(speedAdjustInterval); 
 }
 
-function adjustVolume(dir) {
-    volumeValue += dir * volumeStep;
-    if (volumeValue < 0) volumeValue = 0;
-    if (volumeValue > 100) volumeValue = 100;
+function adjustSpeed(dir) {
+    speedValue += (dir * speedStep);
     
-    let disp = document.getElementById('val_disp_volume');
-    if(disp) disp.innerText = formatGaugeNum(volumeValue);
+    // Muros matemáticos de la escala física del reloj
+    if (speedValue < -6250) speedValue = -6250; 
+    if (speedValue > 6250) speedValue = 6250; 
     
+    let disp = document.getElementById('val_disp_speed');
+    if(disp) disp.innerText = formatGaugeNum(speedValue);
     animateSpeedometer();
 }
 
 function animateSpeedometer(isFromROS = false) {
-    let angle = (volumeValue / 100) * 360;
-    let needle = document.getElementById('img_speed_needle');
-    if(needle) needle.style.transform = 'rotate(' + angle + 'deg)';
+    // LÓGICA DE BARRIDO ANALÓGICO:
+    // (speedValue / 6250) da un valor entre -1.0 y 1.0.
+    // Al multiplicarlo por 180, obtenemos un barrido de -180º a +180º.
+    let sweepAngle = (speedValue / 6250) * 180; 
     
+    // El -90 es nuestro punto cero físico (la aguja apuntando a la izquierda)
+    let finalAngle = -90 + sweepAngle;
+
+    let needle = document.getElementById('img_speed_needle');
+    if(needle) needle.style.transform = 'rotate(' + finalAngle + 'deg)';
+
     if (typeof updateDynamicMonitor === "function") {
-        updateDynamicMonitor('volume', 'Volume', volumeValue + '%', 'status-neutral');
+        updateDynamicMonitor('speed', 'Speed', speedValue, 'status-neutral');
     }
 
     if (!isFromROS && typeof sendRealtimeData === "function") {
-        sendRealtimeData('volume', 'dial', volumeValue, '');
+        sendRealtimeData('speed', 'gauge', speedValue, '');
     }
 }
 
-function setVolumeFromROS(val) {
-    volumeValue = val;
-    let disp = document.getElementById('val_disp_volume');
-    if(disp) disp.innerText = formatGaugeNum(volumeValue);
+function setSpeedFromROS(val) {
+    speedValue = val;
+    let disp = document.getElementById('val_disp_speed');
+    if(disp) disp.innerText = formatGaugeNum(speedValue);
     animateSpeedometer(true);
 }

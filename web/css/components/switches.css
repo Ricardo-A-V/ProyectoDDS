@@ -1,0 +1,59 @@
+/* --- 3-STATE LIGHTING SWITCH --- */
+.lighting-switch-container {
+    position: absolute;
+    /* Dimensiones aproximadas del contenedor interactivo, ajustar según imagen */
+    width: 40px;
+    height: 120px;
+    /* Posición por defecto dentro del BUTTONS_PANEL */
+    top: 181px;
+    left: 605px;
+}
+
+/* Zonas interactivas invisibles */
+.switch-zone {
+    position: absolute;
+    width: 100%;
+    height: 33.33%;
+    z-index: 10;
+    cursor: pointer;
+}
+
+.switch-zone.zone-0 { top: 0; }
+.switch-zone.zone-1 { top: 33.33%; }
+.switch-zone.zone-2 { top: 66.66%; }
+
+/* Imágenes de los estados */
+.switch-img {
+    position: absolute;
+    display: none; /* Ocultas por defecto */
+    z-index: 5;
+    pointer-events: none; /* Que el clic pase a través de la imagen hacia la zona */
+}
+
+/* El estado activo se hace visible */
+.switch-img.active {
+    display: block;
+}
+
+/* 
+  Ajuste de posición individual para cada imagen.
+  Puedes modificar el top y left de cada una si las imágenes 
+  tienen offsets distintos respecto al centro.
+*/
+.switch-img-0 {
+    top: 0px;
+    left: 0px;
+    width: 100%;
+}
+
+.switch-img-1 {
+    top: 26px;
+    left: 0px;
+    width: 100%;
+}
+
+.switch-img-2 {
+    top: 26px;
+    left: 0px;
+    width: 100%;
+}

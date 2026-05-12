@@ -1,0 +1,43 @@
+/* Base styling for green light panels */
+.green-light-panel {
+    position: absolute;
+    pointer-events: none; /* No interaction for now */
+}
+
+/* Specific positions */
+#green_light_panel_main {
+    width: 140px;
+    top: 256px;
+    left: 355px;
+}
+
+#green_light_panel_horizontal {
+    width: 20px;
+    top: 368px;
+    left: 359px;
+    animation: move-horizontal 6s infinite linear;
+}
+
+#green_light_panel_vertical {
+    height: 20px;
+    top: 265px;
+    left: 420px;
+    animation: move-vertical 6s infinite linear;
+}
+
+/* Animations */
+@keyframes move-vertical {
+    0% { transform: translateX(0px); animation-timing-function: ease-out; }
+    25% { transform: translateX(57px); animation-timing-function: ease-in; }
+    50% { transform: translateX(0px); animation-timing-function: ease-out; }
+    75% { transform: translateX(-57px); animation-timing-function: ease-in; }
+    100% { transform: translateX(0px); }
+}
+
+@keyframes move-horizontal {
+    0% { transform: translateY(0px); animation-timing-function: ease-out; }
+    25% { transform: translateY(-57px); animation-timing-function: ease-in; }
+    50% { transform: translateY(0px); animation-timing-function: ease-out; }
+    75% { transform: translateY(57px); animation-timing-function: ease-in; }
+    100% { transform: translateY(0px); }
+}

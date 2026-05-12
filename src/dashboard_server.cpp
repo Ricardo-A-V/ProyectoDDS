@@ -106,6 +106,10 @@ void draw_dashboard()
         {
             draw_bar(data.int_val, '=');
         }
+        else if (data.type == "gauge")
+        {
+            std::cout << data.int_val;
+        }
         else if (data.type == "display")
         {
             std::cout << "\033[1;36m\"" << data.text_val << "\"\033[0m";
@@ -160,15 +164,27 @@ void handle_request(
     data.int_val = request->int_value;
     data.text_val = request->text_value;
 
-    if (data.type == "dial" || data.type == "slider")
+    // LÍMITES ESPECÍFICOS POR INSTRUMENTO
+    if (request->name == "speed")
     {
-        // Regla universal: Nada puede tener un valor negativo
+        // El Vertical Speed Indicator permite de -6250 a +6250
+        if (data.int_val < -6250)
+            data.int_val = -6250;
+        if (data.int_val > 6250)
+            data.int_val = 6250;
+    }
+    else if (request->name == "altitude")
+    {
+        // El altímetro no debería dar valores negativos en condiciones normales
         if (data.int_val < 0)
             data.int_val = 0;
-
-        // Regla de límite superior:
-        // Aplicar tope de 100 a todo EXCEPTO al altímetro (que puede subir infinitamente)
-        if (request->name != "altitude" && data.int_val > 100)
+    }
+    else if (data.type == "dial" || data.type == "slider" || data.type == "gauge")
+    {
+        // Regla por defecto (0 a 100) para otros controles futuros
+        if (data.int_val < 0)
+            data.int_val = 0;
+        if (data.int_val > 100)
             data.int_val = 100;
     }
 

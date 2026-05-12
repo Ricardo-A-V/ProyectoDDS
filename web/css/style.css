@@ -36,33 +36,67 @@ h2 {
     position: absolute; 
     top: 0;
     left: 0;
-    width: 100vw;  /* CRÍTICO: La caja ahora ocupa todo el monitor */
-    height: 100vh;
-    display: flex;
-    justify-content: center; /* Centra la cuadrícula horizontalmente */
-    align-items: center;     /* Centra la cuadrícula verticalmente */
+    
+    /* TAMAÑO FÍSICO ABSOLUTO: El script ahora sabe exactamente cuánto mide tu cabina */
+    width: 1000px;  
+    height: 900px; 
+    
     transition: transform 0.2s ease-out;
     transform-origin: 0 0; 
     will-change: transform;
 }
 
-/* --- GRID SYSTEM --- */
-.container { 
-    display: grid; 
-    grid-template-columns: repeat(3, 1fr); 
-    gap: 30px; 
-    /* Hemos eliminado el width: max-content, Flexbox se encarga ahora */
+/* --- COCKPIT LAYOUT (NUEVA ARQUITECTURA) --- */
+.cockpit-board {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    gap: 0px; 
+    width: max-content; 
 }
 
-.card { 
-    background: transparent; 
-    border: none; 
-    padding: 10px; 
+.cockpit-panel {
+    position: relative;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+.panel-display {
+    grid-column: 1 / 3; /* Ocupa las dos columnas superiores */
+    background-image: url('../img/DISPLAY_PANEL.png');
+    
+    /* TODO: Reemplazar con los píxeles exactos de exportación en Affinity */
+    width: 1000px; 
+    height: 300px;
+}
+
+.panel-buttons {
+    grid-column: 1 / 2;
+    background-image: url('../img/BUTTON_PANEL.png');
+    
+    /* TODO: Reemplazar con los píxeles exactos de exportación en Affinity */
+    width: 700px;
+    height: 600px;
+}
+
+.panel-clocks {
+    grid-column: 2 / 3;
+    background-image: url('../img/CLOCKS_PANEL.png');
+    
+    /* Distribuye los relojes verticalmente dentro de la placa */
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center; /* Alinea los controles en el centro */
-    min-height: 250px; /* Mantiene la cuadrícula uniforme */
+    justify-content: space-evenly;
+    
+    /* TODO: Reemplazar con los píxeles exactos de exportación en Affinity */
+    width: 300px;
+    height: 600px;
+}
+
+/* Sobrescribimos el margen genérico de los relojes porque Flexbox ahora los organiza */
+.panel-clocks .gauge-container {
+    margin: 0;
 }
 
 /* --- GLOBAL UI ELEMENTS --- */
@@ -116,9 +150,12 @@ img {
     position: fixed !important; 
     top: 50% !important;
     left: 50% !important;
-    transform: translate(-50%, -50%) scale(1.8) !important; 
+    
+    /* CRÍTICO: Debe leer la variable calculada por JS */
+    transform: translate(-50%, -50%) scale(var(--focus-scale, 1.8)) !important; 
+    
     z-index: 10000 !important; 
-    background: #111 !important; 
+    background-color: #111 !important; /* Recuerda usar -color para no borrar tu imagen */
     border: 1px solid #4CAF50 !important; 
     border-radius: 15px !important;
     padding: 30px !important;
@@ -160,4 +197,13 @@ body.focus-mode::before {
 .btn-close-zoom:hover {
     background: #c0392b;
     transform: scale(1.1);
+}
+
+/* Evita que el padding del Focus Mode deforme las imágenes de fondo de las placas */
+.cockpit-panel.instrument-focused {
+    padding: 0 !important;
+    background-color: transparent !important;
+    
+    /* Sombra intensa para que la chapa resalte sobre el velo oscuro */
+    box-shadow: 0 0 100px rgba(0,0,0,0.95) !important; 
 }
