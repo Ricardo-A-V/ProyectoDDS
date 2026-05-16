@@ -1,12 +1,7 @@
 let speedValue = 0;
-let speedStep = 100; // Salto por defecto escalado para valores altos
+let speedStep = 100;
 let speedAdjustInterval = null;
 let speedStepInterval = null;
-
-function formatGaugeNum(val) {
-    // Se elimina el padStart para evitar formato extraño en números negativos y miles
-    return Math.floor(val).toString() + ",00";
-}
 
 function startSpeedStepAdjust(dir, e) {
     if(e) e.stopPropagation();
@@ -20,12 +15,11 @@ function stopSpeedStepAdjust() {
 }
 
 function adjustSpeedStep(dir) {
-    speedStep += (dir * 50); // Incrementos de 50 en 50
+    speedStep += (dir * 50);
     if (speedStep < 50) speedStep = 50; 
-    if (speedStep > 1000) speedStep = 1000; // Tope máximo del configurador de saltos
-    
+    if (speedStep > 1000) speedStep = 1000; 
     let disp = document.getElementById('step_disp_speed');
-    if(disp) disp.innerText = formatGaugeNum(speedStep);
+    if(disp) disp.innerText = formatInstrumentNumber(speedStep);
 }
 
 function startSpeedAdjust(dir, e) {
@@ -41,23 +35,16 @@ function stopSpeedAdjust() {
 
 function adjustSpeed(dir) {
     speedValue += (dir * speedStep);
-    
-    // Muros matemáticos de la escala física del reloj
     if (speedValue < -6250) speedValue = -6250; 
     if (speedValue > 6250) speedValue = 6250; 
     
     let disp = document.getElementById('val_disp_speed');
-    if(disp) disp.innerText = formatGaugeNum(speedValue);
+    if(disp) disp.innerText = formatInstrumentNumber(speedValue);
     animateSpeedometer();
 }
 
 function animateSpeedometer(isFromROS = false) {
-    // LÓGICA DE BARRIDO ANALÓGICO:
-    // (speedValue / 6250) da un valor entre -1.0 y 1.0.
-    // Al multiplicarlo por 180, obtenemos un barrido de -180º a +180º.
     let sweepAngle = (speedValue / 6250) * 180; 
-    
-    // El -90 es nuestro punto cero físico (la aguja apuntando a la izquierda)
     let finalAngle = -90 + sweepAngle;
 
     let needle = document.getElementById('img_speed_needle');
@@ -67,14 +54,20 @@ function animateSpeedometer(isFromROS = false) {
         updateDynamicMonitor('speed', 'Speed', speedValue, 'status-neutral');
     }
 
-    if (!isFromROS && typeof sendRealtimeData === "function") {
-        sendRealtimeData('speed', 'gauge', speedValue, '');
+    if (!isFromROS && typeof sendData === "function") {
+        sendData('speed', 'gauge', speedValue, '');
+    }
+
+    if (typeof currentTextIndex !== 'undefined' && typeof displayTexts !== 'undefined') {
+        if (typeof displayTexts[currentTextIndex] === 'function') {
+            cycleDisplayText(0, true);
+        }
     }
 }
 
 function setSpeedFromROS(val) {
-    speedValue = val;
+    speedValue = parseFloat(val) || 0;
     let disp = document.getElementById('val_disp_speed');
-    if(disp) disp.innerText = formatGaugeNum(speedValue);
+    if(disp) disp.innerText = formatInstrumentNumber(speedValue);
     animateSpeedometer(true);
 }

@@ -91,6 +91,9 @@ function handleCrossMouseUp(containerId) {
     var stick = container.querySelector('.cross-stick, .crossh-stick');
     var topic = container.getAttribute('data-topic');
     
+    // Si el stick ya está en su posición original, ignoramos el evento (evita spam al hacer hover)
+    if (stick && stick.style.transform === 'translate(0px, 0px) scale(1)') return;
+
     if (stick) {
         // Devolvemos el stick al centro y tamaño original
         stick.style.transform = `translate(0px, 0px) scale(1)`;

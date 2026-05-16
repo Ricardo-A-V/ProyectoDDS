@@ -1,11 +1,7 @@
 let altimeterValue = 0;
-let altimeterStep = 1;
+let altimeterStep = 10;
 let altimeterAdjustInterval = null;
 let altimeterStepInterval = null;
-
-function formatGaugeNum(val) {
-    return Math.floor(val).toString().padStart(2, '0') + ",00";
-}
 
 function startAltimeterStepAdjust(dir, e) {
     if(e) e.stopPropagation();
@@ -19,11 +15,11 @@ function stopAltimeterStepAdjust() {
 }
 
 function adjustAltimeterStep(dir) {
-    altimeterStep += dir;
-    if (altimeterStep < 1) altimeterStep = 1; 
-    if (altimeterStep > 100) altimeterStep = 100; 
+    altimeterStep += (dir * 10);
+    if (altimeterStep < 10) altimeterStep = 10; 
+    if (altimeterStep > 1000) altimeterStep = 1000; 
     let disp = document.getElementById('step_disp_altitude');
-    if(disp) disp.innerText = formatGaugeNum(altimeterStep);
+    if(disp) disp.innerText = formatInstrumentNumber(altimeterStep);
 }
 
 function startAltimeterAdjust(dir, e) {
@@ -39,34 +35,50 @@ function stopAltimeterAdjust() {
 
 function adjustAltimeter(dir) {
     altimeterValue += (dir * altimeterStep);
-    
     if (altimeterValue < 0) altimeterValue = 0; 
     
     let disp = document.getElementById('val_disp_altitude');
-    if(disp) disp.innerText = formatGaugeNum(altimeterValue);
+    if(disp) disp.innerText = formatInstrumentNumber(altimeterValue);
     animateAltimeter();
 }
 
 function animateAltimeter(isFromROS = false) {
-    let angle = (altimeterValue / 100) * 360;
+    let sweepAngle = (altimeterValue / 1000) * 360;
     let needle = document.getElementById('img_altimeter_needle');
-    if(needle) needle.style.transform = 'rotate(' + angle + 'deg)';
+    if(needle) needle.style.transform = 'rotate(' + sweepAngle + 'deg)';
 
-    // SE ELIMINÓ LA LÓGICA DE CAMBIO DE FONDO AQUÍ PARA PRESERVAR 'ALTIMETER.png'
+    // LÓGICA DEL TAMBOR NUMÉRICO (CARRUSEL)
+    // Cada dígito mide 40px. El carrete tiene 10 dígitos (0-9) + 0 final (440px total).
+    // Para completar un ciclo de 1000 pies, el carrete debe moverse 10 dígitos (400px).
+    let reel = document.getElementById('altimeter_drum_reel');
+    if (reel) {
+        // Altura de un solo dígito
+        let digitHeight = 40; 
+        // Calculamos cuánto del ciclo de 1000 se ha completado (0.0 a 1.0)
+        let ratio = (altimeterValue % 1000) / 1500;
+        // El desplazamiento total para 1000 pies es exactamente el espacio de 10 dígitos
+        let offset = ratio * (digitHeight * 10);
+        reel.style.transform = 'translateY(-' + offset + 'px)';
+    }
 
     if (typeof updateDynamicMonitor === "function") {
         updateDynamicMonitor('altitude', 'Altitude', altimeterValue, 'status-neutral');
     }
 
-    if (!isFromROS && typeof sendRealtimeData === "function") {
-        // ACTUALIZADO: Pasa de 'slider' a 'gauge'
-        sendRealtimeData('altitude', 'gauge', altimeterValue, '');
+    if (!isFromROS && typeof sendData === "function") {
+        sendData('altitude', 'gauge', altimeterValue, '');
+    }
+
+    if (typeof currentTextIndex !== 'undefined' && typeof displayTexts !== 'undefined') {
+        if (typeof displayTexts[currentTextIndex] === 'function') {
+            cycleDisplayText(0, true);
+        }
     }
 }
 
 function setAltitudeFromROS(val) {
-    altimeterValue = val;
+    altimeterValue = parseFloat(val) || 0;
     let disp = document.getElementById('val_disp_altitude');
-    if(disp) disp.innerText = formatGaugeNum(altimeterValue);
+    if(disp) disp.innerText = formatInstrumentNumber(altimeterValue);
     animateAltimeter(true);
 }

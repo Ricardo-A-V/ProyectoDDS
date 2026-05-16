@@ -25,15 +25,6 @@ ros.on('connection', function() {
         statusUI.style.color = "#4CAF50";
     }
     console.log('Conectado al servidor websocket.');
-
-    // Safe Boot Request Sequence
-    setTimeout(function() {
-        if (typeof sendData === "function") {
-            // ÚNICAMENTE solicitamos la sincronización. 
-            // Prohibido enviar el estado local del HTML al arrancar.
-            sendData('sync', 'system_request', 0, '');
-        }
-    }, 500);
 });
 
 ros.on('error', function(error) {
@@ -94,16 +85,19 @@ listener.subscribe(function(message) {
         if (typeof setSpeedFromROS === "function") {
             setSpeedFromROS(message.int_value);
         }
+        modifiedElementId = 'gauge_speed';
+        monitorValue = message.int_value;
     }
-    else if (message.name === 'altitude') {
+    else if (message.name === 'altitude' || message.name === 'altura') {
         if (typeof setAltitudeFromROS === "function") {
             setAltitudeFromROS(message.int_value);
         }
+        modifiedElementId = 'gauge_altitude';
+        monitorValue = message.int_value;
     }
     else if (message.name === 'volumen' || message.name === 'volume') {
         if (typeof setVolumeFromROS === "function") setVolumeFromROS(message.int_value);
-        modifiedElementId = 'img_speed_needle';
-        monitorValue = message.int_value + "%";
+        monitorValue = message.int_value;
     }
     else if (message.name === 'brightness') {
         brightnessValue = message.int_value;
@@ -115,71 +109,46 @@ listener.subscribe(function(message) {
     else if (message.name === 'hvac') {
         if (typeof updateHvacUI === "function") updateHvacUI(message.int_value);
         modifiedElementId = 'img_hvac';
-
         var hvacStatesStr = ["0 (Calor)", "1 (Frío)", "2 (Ventilación)"];
         monitorValue = hvacStatesStr[message.int_value] || message.int_value;
     }
-    else if (message.name.startsWith('event_button')) {
-        var btnId = message.name === 'event_button' ? 'btn_event_0' : message.name.replace('event_button', 'btn_event');
+    else if (message.name.startsWith('event_button_')) {
+        var btnId = message.name.replace('event_button_', 'btn_event_');
         var btn = document.getElementById(btnId);
-        if (btn) {
-            btn.src = message.int_value === 1 ? 'img/DISPLAY_BUTTON_1.png' : 'img/DISPLAY_BUTTON_0.png';
-        }
+        if (btn) btn.src = message.int_value === 1 ? 'img/DISPLAY_BUTTON_1.png' : 'img/DISPLAY_BUTTON_0.png';
         modifiedElementId = btnId;
-        monitorValue = message.int_value === 1 ? "1 (PRESIONADO)" : "0 (LIBRE)";
-        monitorClass = message.int_value === 1 ? "status-active" : "status-inactive";
     }
-    else if (message.name.startsWith('on_button')) {
-        var btnId = message.name; 
+    else if (message.name.startsWith('on_button_')) {
+        var btnId = message.name.replace('on_button_', 'btn_on_'); 
         var btn = document.getElementById(btnId);
         if (btn) {
             btn.src = message.int_value === 1 ? 'img/BUTTON_ON_1.png' : 'img/BUTTON_ON_0.png';
-            
-            // Sync local toggle state if it exists
-            if (typeof toggleOnButtonStates !== 'undefined') {
-                toggleOnButtonStates[btnId] = message.int_value;
-            }
+            if (typeof toggleOnButtonStates !== 'undefined') toggleOnButtonStates[btnId] = message.int_value;
         }
         modifiedElementId = btnId;
-        monitorValue = message.int_value === 1 ? "1 (PRESIONADO)" : "0 (LIBRE)";
-        monitorClass = message.int_value === 1 ? "status-active" : "status-inactive";
     }
-    else if (message.name.startsWith('bite_button')) {
-        var btnId = message.name; 
+    else if (message.name.startsWith('bite_button_')) {
+        var btnId = message.name.replace('bite_button_', 'btn_bite_'); 
         var btn = document.getElementById(btnId);
-        if (btn) {
-            btn.src = message.int_value === 1 ? 'img/BUTTON_BITE_1.png' : 'img/BUTTON_BITE_0.png';
-        }
+        if (btn) btn.src = message.int_value === 1 ? 'img/BUTTON_BITE_1.png' : 'img/BUTTON_BITE_0.png';
         modifiedElementId = btnId;
-        monitorValue = message.int_value === 1 ? "1 (PRESIONADO)" : "0 (LIBRE)";
-        monitorClass = message.int_value === 1 ? "status-active" : "status-inactive";
     }
-    else if (message.name.startsWith('lighting_red_button')) {
-        var btnId = message.name.replace('lighting_red_button', 'btn_lighting_red'); 
+    else if (message.name.startsWith('lighting_red_button_')) {
+        var btnId = message.name.replace('lighting_red_button_', 'btn_lighting_red_'); 
         var btn = document.getElementById(btnId);
-        if (btn) {
-            btn.src = message.int_value === 1 ? 'img/BUTTON_LIGHTING_RED_1.png' : 'img/BUTTON_LIGHTING_RED_0.png';
-        }
+        if (btn) btn.src = message.int_value === 1 ? 'img/BUTTON_LIGHTING_RED_1.png' : 'img/BUTTON_LIGHTING_RED_0.png';
         modifiedElementId = btnId;
-        monitorValue = message.int_value === 1 ? "1 (PRESIONADO)" : "0 (LIBRE)";
-        monitorClass = message.int_value === 1 ? "status-active" : "status-inactive";
     }
-    else if (message.name.startsWith('lighting_switch')) {
-        var switchId = message.name.replace('lighting_switch', 'switch_lighting');
+    else if (message.name.startsWith('lighting_switch_')) {
+        var switchId = message.name.replace('lighting_switch_', 'switch_lighting_');
         var container = document.getElementById(switchId);
         if (container) {
             var images = container.getElementsByClassName('switch-img');
-            for (var i = 0; i < images.length; i++) {
-                images[i].classList.remove('active');
-            }
+            for (var i = 0; i < images.length; i++) images[i].classList.remove('active');
             var activeImg = container.querySelector('.switch-img-' + message.int_value);
-            if (activeImg) {
-                activeImg.classList.add('active');
-            }
+            if (activeImg) activeImg.classList.add('active');
         }
         modifiedElementId = switchId;
-        monitorValue = "Estado " + message.int_value;
-        monitorClass = "status-neutral";
     }
     else if (message.name.startsWith('dial_')) {
         var dialId = message.name;
@@ -187,15 +156,12 @@ listener.subscribe(function(message) {
         if (img) {
             var angle = (message.int_value / 100) * 360;
             img.style.transform = 'rotate(' + angle + 'deg)';
-            
             if (typeof visualDialsState !== 'undefined') {
                 visualDialsState[dialId] = message.int_value;
                 localStorage.setItem('visualDialsState', JSON.stringify(visualDialsState));
             }
         }
         modifiedElementId = dialId;
-        monitorValue = message.int_value;
-        monitorClass = "status-neutral";
     }
     else if (message.name === 'bell') {
         var btn = document.getElementById('btn_bell');
@@ -209,32 +175,36 @@ listener.subscribe(function(message) {
             }
         }
         modifiedElementId = 'btn_bell';
-        
-        monitorValue = message.int_value === 1 ? "1 (ON)" : "0 (OFF)";
-        monitorClass = message.int_value === 1 ? "status-active" : "status-inactive";
     }
-    else if (message.name === 'altura' || message.name === 'altitude') {
-        if (typeof setAltitudeFromROS === "function") setAltitudeFromROS(message.int_value);
-        modifiedElementId = 'img_altimeter_needle';
-        monitorValue = message.int_value + "%";
+    else if (message.name === 'cross_input' || message.name === 'crossh_input') {
+        var containerId = message.name === 'cross_input' ? 'cross_joystick' : 'crossh_joystick';
+        var container = document.getElementById(containerId);
+        if (container) {
+            var stick = container.querySelector('.cross-stick, .crossh-stick');
+            if (stick) {
+                var scale = (message.int_value === 0) ? 0.85 : 1;
+                var moveX = 0, moveY = 0;
+                if (message.int_value === 1) moveX = -15;
+                else if (message.int_value === 2) moveX = 15;
+                else if (message.int_value === 3) moveY = -15;
+                else if (message.int_value === 4) moveY = 15;
+                stick.style.transform = 'translate(' + moveX + 'px, ' + moveY + 'px) scale(' + scale + ')';
+            }
+        }
+        if (message.int_value >= 0) modifiedElementId = containerId;
     }
     else if (message.name === 'messages') {
-        var display = document.getElementById('display_box');
-        if (display) display.innerText = message.text_value;
-        modifiedElementId = 'display_box';
-        
+        var displays = document.querySelectorAll('.virtual-display-text');
+        displays.forEach(function(display) { display.innerHTML = message.text_value; });
+        if (typeof syncDisplayTextIndex === "function") syncDisplayTextIndex(message.text_value);
         monitorValue = message.text_value;
-        monitorClass = "status-active";
-        setTimeout(() => updateDynamicMonitor('messages', 'Pantalla', message.text_value, "status-neutral"), 2000);
     }
 
-    // Dynamic Monitor Updates
     if (typeof updateDynamicMonitor === "function") {
         var friendlyName = message.name.charAt(0).toUpperCase() + message.name.slice(1);
         updateDynamicMonitor(message.name, friendlyName, monitorValue, monitorClass);
     }
 
-    // Trigger Observer Layer
     if (modifiedElementId !== '' && typeof triggerHighlight === "function") {
         triggerHighlight(modifiedElementId);
     }

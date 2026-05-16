@@ -20,17 +20,31 @@ function toggleRole() {
 
 // --- OBSERVER HIGHLIGHT SYSTEM ---
 function triggerHighlight(elementId) {
-    if (!isObserver) return; 
+    if (!isObserver) return;
 
     var element = document.getElementById(elementId);
-    if (!element) return; 
+    if (!element) return;
 
     var highlight = document.getElementById('highlight_overlay');
     var rect = element.getBoundingClientRect();
 
-    var diameter = Math.sqrt(Math.pow(rect.width, 2) + Math.pow(rect.height, 2));
     var centerX = rect.left + (rect.width / 2) + window.scrollX;
     var centerY = rect.top + (rect.height / 2) + window.scrollY;
+
+    var diameter;
+    if (element.classList.contains('visual-dial') || element.style.transform.includes('rotate')) {
+        var scale = 1;
+        var container = document.getElementById('controls_container');
+        if (container) {
+            scale = container.getBoundingClientRect().width / container.offsetWidth;
+        }
+        if (element.classList.contains('instrument-focused')) {
+            scale = parseFloat(element.style.getPropertyValue('--focus-scale')) || 1.8;
+        }
+        diameter = Math.sqrt(Math.pow(element.offsetWidth, 2) + Math.pow(element.offsetHeight, 2)) * scale;
+    } else {
+        diameter = Math.sqrt(Math.pow(rect.width, 2) + Math.pow(rect.height, 2));
+    }
 
     highlight.style.width = diameter + 'px';
     highlight.style.height = diameter + 'px';
@@ -40,10 +54,10 @@ function triggerHighlight(elementId) {
     highlight.classList.add('highlight-active');
 
     if (highlightTimeout) clearTimeout(highlightTimeout);
-    
+
     highlightTimeout = setTimeout(function() {
         highlight.classList.remove('highlight-active');
-    }, 2000); 
+    }, 2000);
 }
 
 // --- HUD MONITOR MANAGEMENT ---

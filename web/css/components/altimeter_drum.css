@@ -1,0 +1,35 @@
+/* --- ALTIMETER NUMERIC DRUM --- */
+.altimeter-drum-container {
+    position: absolute;
+    top: 50%;
+    left: 35%; /* Movido un poco a la derecha */
+    transform: translate(-50%, -50%);
+    width: 25px;
+    height: 40px;
+    background-color: white;
+    border: 2px solid #333;
+    overflow: hidden; /* Oculta los números que no están en el centro */
+    z-index: 2; /* Bajado para quedar por debajo de la aguja */
+    border-radius: 2px;
+    display: flex;
+    justify-content: center;
+}
+
+.altimeter-drum-reel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.1s linear; /* Movimiento suave y continuo */
+}
+
+.drum-digit {
+    width: 25px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    font-size: 24px;
+    color: black;
+}

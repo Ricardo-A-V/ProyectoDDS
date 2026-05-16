@@ -77,7 +77,7 @@
                      class="ros-component push-button" 
                      data-topic="event_button_4" 
                      data-type="push_button" 
-                     onmousedown="pressEventButton('btn_event_4', 'event_button_4', true)" 
+                     onmousedown="pressEventButton('btn_event_4', 'event_button_4', true); cycleDisplayText(-1)" 
                      onmouseup="pressEventButton('btn_event_4', 'event_button_4', false)" 
                      onmouseleave="pressEventButton('btn_event_4', 'event_button_4', false)" 
                      alt="Event Button 4">
@@ -86,7 +86,7 @@
                      class="ros-component push-button" 
                      data-topic="event_button_5" 
                      data-type="push_button" 
-                     onmousedown="pressEventButton('btn_event_5', 'event_button_5', true)" 
+                     onmousedown="pressEventButton('btn_event_5', 'event_button_5', true); cycleDisplayText(1)" 
                      onmouseup="pressEventButton('btn_event_5', 'event_button_5', false)" 
                      onmouseleave="pressEventButton('btn_event_5', 'event_button_5', false)" 
                      alt="Event Button 5">
@@ -282,7 +282,7 @@
 
             <div class="cockpit-panel panel-clocks">
                 
-                <div class="gauge-container ros-component" ondblclick="focusInstrument(this)" data-topic="speed" data-type="gauge" data-global-var="speedValue">
+                <div id="gauge_speed" class="gauge-container ros-component" ondblclick="focusInstrument(this)" data-topic="speed" data-type="gauge" data-global-var="speedValue">
                     <img src="img/VELOCIMETER.png" class="gauge-bg" alt="Fondo Velocímetro">
                     <img id="img_speed_needle" src="img/VELOCIMETER_NEEDLE.png" class="gauge-needle" alt="Aguja">
                     
@@ -300,8 +300,26 @@
                     </div>
                 </div>
 
-                <div class="gauge-container ros-component" ondblclick="focusInstrument(this)" data-topic="altitude" data-type="gauge" data-global-var="altimeterValue">
+                <div id="gauge_altitude" class="gauge-container ros-component" ondblclick="focusInstrument(this)" data-topic="altitude" data-type="gauge" data-global-var="altimeterValue">
                     <img id="img_altimeter_bg" src="img/ALTIMETER.png" class="gauge-bg" alt="Fondo Altímetro">
+                    
+                    <!-- Tambor numérico (Carrusel de centenas) -->
+                    <div class="altimeter-drum-container">
+                        <div id="altimeter_drum_reel" class="altimeter-drum-reel">
+                            <div class="drum-digit">0</div>
+                            <div class="drum-digit">1</div>
+                            <div class="drum-digit">2</div>
+                            <div class="drum-digit">3</div>
+                            <div class="drum-digit">4</div>
+                            <div class="drum-digit">5</div>
+                            <div class="drum-digit">6</div>
+                            <div class="drum-digit">7</div>
+                            <div class="drum-digit">8</div>
+                            <div class="drum-digit">9</div>
+                            <div class="drum-digit">0</div> <!-- Duplicado para loop suave -->
+                        </div>
+                    </div>
+
                     <img id="img_altimeter_needle" src="img/ALTIMETER_NEEDLE.png" class="gauge-needle" alt="Aguja Altímetro">
                     
                     <div class="gauge-controls">
