@@ -2,6 +2,7 @@
 .green-light-panel {
     position: absolute;
     pointer-events: none; /* No interaction for now */
+    z-index: 20; /* Muy por encima de las capas de luz */
 }
 
 /* Specific positions */

@@ -60,7 +60,51 @@ function syncDisplayTextIndex(text) {
     }
 }
 
+// --- RED LIGHTING ASSET LOGIC ---
+var isRedLightingActive = false;
+var observerLightStates = {};
+
+function getOnButtonImage(elementId, state) {
+    var suffix = state === 1 ? "_1" : "_0";
+    var light = "";
+    if (isRedLightingActive || observerLightStates[elementId]) {
+        light = "_LIGHT";
+    }
+    return "img/BUTTON_ON" + suffix + light + ".png";
+}
+
+function getBiteButtonImage(elementId, state) {
+    var suffix = state === 1 ? "_1" : "_0";
+    var light = "";
+    if (isRedLightingActive || observerLightStates[elementId]) {
+        light = "_LIGHT";
+    }
+    return "img/BUTTON_BITE" + suffix + light + ".png";
+}
+
+function refreshRedLightingAssets() {
+    // Refresh ON buttons
+    for(var i=0; i<=9; i++) {
+        var btnId = 'btn_on_' + i;
+        var btn = document.getElementById(btnId);
+        if(btn) {
+            var state = toggleOnButtonStates[btnId] || 0;
+            btn.src = getOnButtonImage(btnId, state);
+        }
+    }
+    // Refresh BITE buttons
+    for(var i=0; i<=2; i++) {
+        var btnId = 'btn_bite_' + i;
+        var btn = document.getElementById(btnId);
+        if(btn) {
+            btn.src = getBiteButtonImage(btnId, 0); 
+        }
+    }
+}
+
+
 function pressEventButton(elementId, topic, isPressed) {
+    if (isObserver) return; // Observador no interactúa con botones de evento
     var btn = document.getElementById(elementId);
     if (!btn) return;
 
@@ -79,16 +123,27 @@ function pressEventButton(elementId, topic, isPressed) {
 }
 
 function pressOnButton(elementId, topic, isPressed) {
+    if (isObserver) {
+        if (isPressed && !isRedLightingActive) {
+            // Observador envía la señal de iluminación para que todos (incluido el editor) la vean
+            var newState = observerLightStates[elementId] ? 0 : 1;
+            if (typeof sendData === "function") {
+                sendData('obs_' + elementId, 'observer_light', newState, '');
+            }
+        }
+        return; // No enviar datos de pulsación real a ROS
+    }
+
     var btn = document.getElementById(elementId);
     if (!btn) return;
 
     // Prevenir enviar múltiples ceros solo por hacer hover y salir
-    if (!isPressed && btn.src.includes('_0.png')) return;
+    if (!isPressed && (btn.src.includes('_0.png') || btn.src.includes('_0_LIGHT.png'))) return;
 
     var state = isPressed ? 1 : 0;
 
     // Cambiamos visualmente el botón al presionarlo/soltarlo
-    btn.src = isPressed ? 'img/BUTTON_ON_1.png' : 'img/BUTTON_ON_0.png';
+    btn.src = getOnButtonImage(elementId, state);
 
     // Enviamos el evento a ROS 2
     if (typeof sendData === "function") {
@@ -99,6 +154,16 @@ function pressOnButton(elementId, topic, isPressed) {
 var toggleOnButtonStates = {};
 
 function toggleOnButton(elementId, topic) {
+    if (isObserver) {
+        if (!isRedLightingActive) {
+            var newState = observerLightStates[elementId] ? 0 : 1;
+            if (typeof sendData === "function") {
+                sendData('obs_' + elementId, 'observer_light', newState, '');
+            }
+        }
+        return;
+    }
+
     var btn = document.getElementById(elementId);
     if (!btn) return;
 
@@ -112,7 +177,7 @@ function toggleOnButton(elementId, topic) {
     var state = toggleOnButtonStates[elementId];
 
     // Cambiamos visualmente el botón al presionarlo/soltarlo
-    btn.src = state === 1 ? 'img/BUTTON_ON_1.png' : 'img/BUTTON_ON_0.png';
+    btn.src = getOnButtonImage(elementId, state);
 
     // Enviamos el evento a ROS 2
     if (typeof sendData === "function") {
@@ -120,17 +185,56 @@ function toggleOnButton(elementId, topic) {
     }
 }
 
+function toggleLightingRedButton(elementId, topic) {
+    if (isObserver) return; // Observador no usa la iluminación maestra
+
+    var btn = document.getElementById(elementId);
+    if (!btn) return;
+
+    if (typeof toggleOnButtonStates[elementId] === 'undefined') {
+        toggleOnButtonStates[elementId] = 0;
+    }
+
+    toggleOnButtonStates[elementId] = toggleOnButtonStates[elementId] === 0 ? 1 : 0;
+    var state = toggleOnButtonStates[elementId];
+
+    btn.src = state === 1 ? 'img/BUTTON_LIGHTING_RED_1.png' : 'img/BUTTON_LIGHTING_RED_0.png';
+    
+    // Update global state and refresh assets
+    isRedLightingActive = (state === 1);
+    refreshRedLightingAssets();
+
+    if (typeof sendData === "function") {
+        sendData(topic, 'toggle_button', state, '');
+    }
+}
+
+function updateRedLightingFromROS(state) {
+    isRedLightingActive = (state === 1);
+    refreshRedLightingAssets();
+}
+
 function pressBiteButton(elementId, topic, isPressed) {
+    if (isObserver) {
+        if (isPressed && !isRedLightingActive) {
+            var newState = observerLightStates[elementId] ? 0 : 1;
+            if (typeof sendData === "function") {
+                sendData('obs_' + elementId, 'observer_light', newState, '');
+            }
+        }
+        return;
+    }
+
     var btn = document.getElementById(elementId);
     if (!btn) return;
 
     // Prevenir enviar múltiples ceros solo por hacer hover y salir
-    if (!isPressed && btn.src.includes('_0.png')) return;
+    if (!isPressed && (btn.src.includes('_0.png') || btn.src.includes('_0_LIGHT.png'))) return;
 
     var state = isPressed ? 1 : 0;
 
     // Cambiamos visualmente el botón al presionarlo/soltarlo
-    btn.src = isPressed ? 'img/BUTTON_BITE_1.png' : 'img/BUTTON_BITE_0.png';
+    btn.src = getBiteButtonImage(elementId, state);
 
     // Enviamos el evento a ROS 2
     if (typeof sendData === "function") {
@@ -138,23 +242,6 @@ function pressBiteButton(elementId, topic, isPressed) {
     }
 }
 
-function pressLightingRedButton(elementId, topic, isPressed) {
-    var btn = document.getElementById(elementId);
-    if (!btn) return;
-
-    // Prevenir enviar múltiples ceros solo por hacer hover y salir
-    if (!isPressed && btn.src.includes('_0.png')) return;
-
-    var state = isPressed ? 1 : 0;
-
-    // Cambiamos visualmente el botón al presionarlo/soltarlo
-    btn.src = isPressed ? 'img/BUTTON_LIGHTING_RED_1.png' : 'img/BUTTON_LIGHTING_RED_0.png';
-
-    // Enviamos el evento a ROS 2
-    if (typeof sendData === "function") {
-        sendData(topic, 'push_button', state, '');
-    }
-}
 function setLightingSwitch(elementId, topic, state) {
     var container = document.getElementById(elementId);
     if (!container) return;

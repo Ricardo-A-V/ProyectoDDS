@@ -2,6 +2,7 @@
 .push-button {
     position: absolute;
     cursor: pointer;
+    z-index: 20; /* Muy por encima de las capas de luz */
 }
 
 /* Specific position for event button 0 */
@@ -130,4 +131,3 @@
     top: 287px;
     left: 529px;
 }
-

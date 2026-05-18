@@ -1,62 +1,67 @@
 /* --- CROSS JOYSTICKS --- */
 .cross-container {
     position: absolute;
-    /* Valores por defecto, ajustar según el mockup */
     top: 439px;
     left: 192px;
     display: flex;
     justify-content: center;
     align-items: center;
+    z-index: 20; 
 }
 
 .crossh-container {
     position: absolute;
-    /* Valores por defecto, ajustar según el mockup */
     top: 447px;
     left: 515px;
     display: flex;
     justify-content: center;
     align-items: center;
+    z-index: 20; 
 }
 
 /* --- Bases --- */
-.cross-base {
+.cross-base, .crossh-base {
     position: relative;
-    width: 120px; /* Ajustar según tamaño real de la imagen */
-    z-index: 1;
+    z-index: 1; 
 }
 
-.crossh-base {
-    position: relative;
-    width: 100px; /* Ajustar según tamaño real de la imagen */
-    z-index: 1;
+.cross-base { width: 120px; }
+.crossh-base { width: 100px; }
+
+/* --- Capas Nocturnas (Bases iluminadas) --- */
+.cross-night, .crossh-night {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+    z-index: 2; /* Por encima de la base original */
+    pointer-events: none;
 }
+
+.cross-night { width: 120px; }
+.crossh-night { width: 100px; }
 
 /* --- Sticks --- */
 .cross-stick {
     position: absolute;
-    z-index: 2;
+    z-index: 3; /* Por encima de la base nocturna */
     cursor: pointer;
-    /* Centrado respecto al contenedor */
-    width: 95px; /* Ajustar según tamaño real de la imagen */
-    transition: transform 0.1s ease-out; /* Transición suave para el movimiento y pulsación */
+    width: 95px; 
+    transition: transform 0.1s ease-out;
     transform-origin: center center;
 }
 
 .crossh-stick {
     position: absolute;
-    z-index: 2;
+    z-index: 3; /* Por encima de la base nocturna */
     cursor: pointer;
-    /* Centrado respecto al contenedor */
-    width: 130px; /* Ajustar según tamaño real de la imagen */
-    transition: transform 0.1s ease-out; /* Transición suave para el movimiento y pulsación */
+    width: 130px; 
+    transition: transform 0.1s ease-out;
     transform-origin: center center;
 }
 
-.cross-stick:active {
-    cursor: grabbing;
-}
-
-.crossh-stick:active {
+.cross-stick:active, .crossh-stick:active {
     cursor: grabbing;
 }

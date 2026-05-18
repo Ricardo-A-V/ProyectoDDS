@@ -6,8 +6,8 @@
     transform: translate(-50%, -50%);
     width: 25px;
     height: 40px;
-    background-color: white;
-    border: 2px solid #333;
+    background-color: #ffffff;
+    border: 2px solid #262c2c;
     overflow: hidden; /* Oculta los números que no están en el centro */
     z-index: 2; /* Bajado para quedar por debajo de la aguja */
     border-radius: 2px;
@@ -31,5 +31,5 @@
     font-family: 'Courier New', Courier, monospace;
     font-weight: bold;
     font-size: 24px;
-    color: black;
+    color: #171919;
 }

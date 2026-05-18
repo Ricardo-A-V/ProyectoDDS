@@ -2,6 +2,7 @@
 .highlight-overlay { position: absolute; z-index: 9999; pointer-events: none; background-image: url('../../img/Highlight.png'); background-size: contain; background-repeat: no-repeat; background-position: center; opacity: 0; transition: opacity 0.2s ease-in-out; }
 .highlight-active { opacity: 1; }
 .ui-locked { pointer-events: none; opacity: 0.9; filter: grayscale(20%); }
+.ui-locked .push-button { pointer-events: auto; }
 
 /* --- HUD MONITOR --- */
 #status_monitor_container { position: fixed; bottom: 20px; left: 20px; width: 250px; background: rgba(17, 17, 17, 0.9); border: 1px solid #444; border-radius: 5px; z-index: 9999; font-family: monospace; box-shadow: 2px 2px 10px rgba(0,0,0,0.5); }

@@ -11,6 +11,9 @@
 </head>
 <body>
 
+    <!-- Filtro de oscurecimiento global -->
+    <div id="master_dimmer_overlay"></div>
+
     <div style="position: fixed; top: 15px; left: 15px; z-index: 1001; display: flex; align-items: center; gap: 15px;">
         <button onclick="changeIP()" style="width: auto; margin: 0; padding: 8px 12px; font-size: 12px; background: #444; color: #ddd; border: 1px solid #666; border-radius: 4px; cursor: pointer;">
             📡 Cambiar IP
@@ -107,6 +110,10 @@
             </div>
 
             <div class="cockpit-panel panel-buttons" ondblclick="focusInstrument(this)">
+                <!-- Asset Layers -->
+                <img id="img_night_lighting" src="img/NIGHT_LIGHTING.png" alt="Night Lighting">
+                <img id="img_green_lighting" src="img/GREEN_LIGHTING.png" alt="Green Lighting">
+
                 <!-- Paneles Verdes -->
                 <img id="green_light_panel_main" src="img/GREEN_LIGHT_PANEL.png" class="green-light-panel" alt="Green Light Panel">
                 <img id="green_light_panel_horizontal" src="img/GREEN_LIGHT_PANEL_HORIZONTAL.png" class="green-light-panel" alt="Green Light Panel Horizontal">
@@ -228,13 +235,14 @@
                 <img id="btn_lighting_red_0" src="img/BUTTON_LIGHTING_RED_0.png" 
                      class="ros-component push-button" 
                      data-topic="lighting_red_button_0" 
-                     data-type="push_button" 
-                     onmousedown="pressLightingRedButton('btn_lighting_red_0', 'lighting_red_button_0', true)" 
-                     onmouseup="pressLightingRedButton('btn_lighting_red_0', 'lighting_red_button_0', false)" 
-                     onmouseleave="pressLightingRedButton('btn_lighting_red_0', 'lighting_red_button_0', false)" 
+                     data-type="toggle_button" 
+                     onclick="toggleLightingRedButton('btn_lighting_red_0', 'lighting_red_button_0')" 
                      alt="LIGHTING RED Button 0">
 
                 <div id="switch_lighting_0" class="ros-component lighting-switch-container" data-topic="lighting_switch_0" data-type="switch3">
+                    <!-- Target invisible para el highlight -->
+                    <div id="switch_lighting_0_target" class="switch-highlight-target"></div>
+
                     <div class="switch-zone zone-0" onmousedown="setLightingSwitch('switch_lighting_0', 'lighting_switch_0', 0)"></div>
                     <div class="switch-zone zone-1" onmousedown="setLightingSwitch('switch_lighting_0', 'lighting_switch_0', 1)"></div>
                     <div class="switch-zone zone-2" onmousedown="setLightingSwitch('switch_lighting_0', 'lighting_switch_0', 2)"></div>
@@ -268,6 +276,7 @@
                      onmouseup="handleCrossMouseUp('cross_joystick')"
                      onmouseleave="handleCrossMouseUp('cross_joystick')">
                     <img id="cross_base" src="img/CROSS_BASE.png" class="cross-base" alt="Cross Base">
+                    <img id="cross_base_night" src="img/CROSS_BASE_NIGHT.png" class="cross-night" alt="Cross Base Night">
                     <img id="cross_stick" src="img/CROSS_STICK.png" class="cross-stick" alt="Cross Stick">
                 </div>
 
@@ -276,6 +285,7 @@
                      onmouseup="handleCrossMouseUp('crossh_joystick')"
                      onmouseleave="handleCrossMouseUp('crossh_joystick')">
                     <img id="crossh_base" src="img/CROSSH_BASE.png" class="crossh-base" alt="Cross H Base">
+                    <img id="crossh_base_night" src="img/CROSSH_BASE_NIGHT.png" class="crossh-night" alt="Cross H Base Night">
                     <img id="crossh_stick" src="img/CROSSH_STICK.png" class="crossh-stick" alt="Cross H Stick">
                 </div>
             </div>
@@ -362,6 +372,7 @@
     <script src="js/components/altimeter.js"></script>
     <script src="js/components/hvac.js"></script>
     <script src="js/components/cross.js"></script>
+    <script src="js/components/green_lighting_logic.js"></script>
     
     <script src="js/components/init.js"></script>
 

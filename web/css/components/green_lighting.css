@@ -1,0 +1,15 @@
+/* --- GREEN LIGHTING IMAGE --- */
+#img_green_lighting {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    
+    /* CAPAS (Z-INDEX) */
+    z-index: 10; 
+    
+    opacity: 0; 
+    transition: opacity 0.3s ease-out;
+    pointer-events: none;
+}

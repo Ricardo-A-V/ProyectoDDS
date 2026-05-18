@@ -1,0 +1,13 @@
+/* --- MASTER DIMMER OVERLAY --- */
+#master_dimmer_overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: black;
+    opacity: 0; /* Empieza transparente */
+    z-index: 1000; /* Por debajo de botones/interfaz pero por encima de los paneles */
+    pointer-events: none; /* No bloquea clics */
+    transition: opacity 0.5s ease-in-out; /* Transición suave al oscurecer */
+}
