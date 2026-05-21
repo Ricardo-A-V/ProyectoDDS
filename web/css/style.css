@@ -61,27 +61,27 @@ h2 {
     background-repeat: no-repeat;
 }
 
-.panel-display {
+.pnl_hms {
     grid-column: 1 / 3; /* Ocupa las dos columnas superiores */
-    background-image: url('../img/DISPLAY_PANEL.png');
+    background-image: url('../img/pnl_hms.png');
     
     /* TODO: Reemplazar con los píxeles exactos de exportación en Affinity */
     width: 1000px; 
     height: 300px;
 }
 
-.panel-buttons {
+.pnl_systems {
     grid-column: 1 / 2;
-    background-image: url('../img/BUTTON_PANEL.png');
+    background-image: url('../img/pnl_systems.png');
     
     /* TODO: Reemplazar con los píxeles exactos de exportación en Affinity */
     width: 700px;
     height: 600px;
 }
 
-.panel-clocks {
+.pnl_flight_inst {
     grid-column: 2 / 3;
-    background-image: url('../img/CLOCKS_PANEL.png');
+    background-image: url('../img/pnl_flight_inst.png');
     
     /* Distribuye los relojes verticalmente dentro de la placa */
     display: flex;
@@ -95,7 +95,7 @@ h2 {
 }
 
 /* Sobrescribimos el margen genérico de los relojes porque Flexbox ahora los organiza */
-.panel-clocks .gauge-container {
+.pnl_flight_inst .gauge-container {
     margin: 0;
 }
 

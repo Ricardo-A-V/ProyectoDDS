@@ -114,7 +114,7 @@ listener.subscribe(function(message) {
     }
     else if (message.name.startsWith('btn_hm_')) {
         var btn = document.getElementById(message.name);
-        if (btn) btn.src = message.int_value === 1 ? 'img/DISPLAY_BUTTON_1.png' : 'img/DISPLAY_BUTTON_0.png';
+        if (btn) btn.src = message.int_value === 1 ? 'img/btn_hm_1.png' : 'img/btn_hm_0.png';
         modifiedElementId = message.name;
     }
     else if (message.name.startsWith('lt_')) {
@@ -144,7 +144,7 @@ listener.subscribe(function(message) {
             if (typeof getOnButtonImage === "function") {
                 btn.src = getOnButtonImage(message.name, message.int_value);
             } else {
-                btn.src = message.int_value === 1 ? 'img/BUTTON_ON_1.png' : 'img/BUTTON_ON_0.png';
+                btn.src = message.int_value === 1 ? 'img/btn_sas_1.png' : 'img/btn_sas_0.png';
             }
         }
         modifiedElementId = message.name;
@@ -155,14 +155,14 @@ listener.subscribe(function(message) {
             if (typeof getBiteButtonImage === "function") {
                 btn.src = getBiteButtonImage(message.name, message.int_value);
             } else {
-                btn.src = message.int_value === 1 ? 'img/BUTTON_BITE_1.png' : 'img/BUTTON_BITE_0.png';
+                btn.src = message.int_value === 1 ? 'img/btn_bite_1.png' : 'img/btn_bite_0.png';
             }
         }
         modifiedElementId = message.name;
     }
     else if (message.name === 'btn_lcp_test') {
         var btn = document.getElementById(message.name);
-        if (btn) btn.src = message.int_value === 1 ? 'img/BUTTON_LIGHTING_RED_1.png' : 'img/BUTTON_LIGHTING_RED_0.png';
+        if (btn) btn.src = message.int_value === 1 ? 'img/btn_lcp_test_1.png' : 'img/btn_lcp_test_0.png';
         if (typeof toggleOnButtonStates !== 'undefined') toggleOnButtonStates[message.name] = message.int_value;
         if (typeof updateRedLightingFromROS === "function") updateRedLightingFromROS(message.int_value);
         modifiedElementId = message.name;

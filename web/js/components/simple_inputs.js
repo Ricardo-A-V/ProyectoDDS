@@ -68,9 +68,9 @@ function getOnButtonImage(elementId, state) {
     var suffix = state === 1 ? "_1" : "_0";
     var light = "";
     if (isRedLightingActive || observerLightStates[elementId]) {
-        light = "_LIGHT";
+        light = "_light";
     }
-    return "img/BUTTON_ON" + suffix + light + ".png";
+    return "img/btn_sas" + suffix + light + ".png";
 }
 
 function getBiteButtonImage(elementId, state) {
@@ -79,19 +79,18 @@ function getBiteButtonImage(elementId, state) {
     var obsState = observerLightStates[elementId] || 0;
     
     if (isRedLightingActive) {
-        light = "_LIGHT";
+        light = "_light";
     } else {
-        if (obsState === 3) light = "_LIGHT";
-        else if (obsState === 2) light = "_LIGHTD";
-        else if (obsState === 1) light = "_LIGHTU";
+        if (obsState === 3) light = "_light";
+        else if (obsState === 2) light = "_lightd";
+        else if (obsState === 1) light = "_lightu";
     }
-    return "img/BUTTON_BITE" + suffix + light + ".png";
+    return "img/btn_bite" + suffix + light + ".png";
 }
 
 function getYellowIndicatorImage(elementId) {
-    var baseName = elementId.replace("ind_hm_", "YELLOW_").toUpperCase();
-    var light = observerLightStates[elementId] ? "_LIGHT" : "";
-    return "img/" + baseName + light + ".png";
+    var light = observerLightStates[elementId] ? "_light" : "";
+    return "img/" + elementId + light + ".png";
 }
 
 function pressYellowIndicator(elementId) {
@@ -146,7 +145,7 @@ function pressEventButton(elementId, topic, isPressed) {
     var state = isPressed ? 1 : 0;
 
     // Cambiamos visualmente el botón al presionarlo/soltarlo
-    btn.src = isPressed ? 'img/DISPLAY_BUTTON_1.png' : 'img/DISPLAY_BUTTON_0.png';
+    btn.src = isPressed ? 'img/btn_hm_1.png' : 'img/btn_hm_0.png';
 
     // Enviamos el evento a ROS 2
     if (typeof sendData === "function") {
@@ -170,7 +169,7 @@ function pressOnButton(elementId, topic, isPressed) {
     if (!btn) return;
 
     // Prevenir enviar múltiples ceros solo por hacer hover y salir
-    if (!isPressed && (btn.src.includes('_0.png') || btn.src.includes('_0_LIGHT.png'))) return;
+    if (!isPressed && (btn.src.includes('_0.png') || btn.src.includes('_0_light.png'))) return;
 
     var state = isPressed ? 1 : 0;
 
@@ -230,7 +229,7 @@ function toggleLightingRedButton(elementId, topic) {
     toggleOnButtonStates[elementId] = toggleOnButtonStates[elementId] === 0 ? 1 : 0;
     var state = toggleOnButtonStates[elementId];
 
-    btn.src = state === 1 ? 'img/BUTTON_LIGHTING_RED_1.png' : 'img/BUTTON_LIGHTING_RED_0.png';
+    btn.src = state === 1 ? 'img/btn_lcp_test_1.png' : 'img/btn_lcp_test_0.png';
     
     // Update global state and refresh assets
     isRedLightingActive = (state === 1);

@@ -89,15 +89,15 @@ function updateDynamicMonitor(topic, friendlyName, textValue, cssClass) {
 
     if (!sectionEntradaDisplay) {
         container.innerHTML = `
-            <div class="monitor-section-title">Entrada - Display Panel</div>
+            <div class="monitor-section-title">Entrada - HMS Panel</div>
             <div id="monitor_sub_entrada_display"></div>
-            <div class="monitor-section-title" style="margin-top: 15px;">Entrada - Button Panel</div>
+            <div class="monitor-section-title" style="margin-top: 15px;">Entrada - Systems Panel</div>
             <div id="monitor_sub_entrada_buttons"></div>
-            <div class="monitor-section-title" style="margin-top: 15px;">Entrada - Clocks Panel</div>
+            <div class="monitor-section-title" style="margin-top: 15px;">Entrada - Flight Inst Panel</div>
             <div id="monitor_sub_entrada_clocks"></div>
-            <div class="monitor-section-title" style="margin-top: 25px;">Salida - Display Panel</div>
+            <div class="monitor-section-title" style="margin-top: 25px;">Salida - HMS Panel</div>
             <div id="monitor_sub_salida_display"></div>
-            <div class="monitor-section-title" style="margin-top: 15px;">Salida - Button Panel</div>
+            <div class="monitor-section-title" style="margin-top: 15px;">Salida - Systems Panel</div>
             <div id="monitor_sub_salida_buttons"></div>
         `;
         sectionEntradaDisplay = document.getElementById('monitor_sub_entrada_display');

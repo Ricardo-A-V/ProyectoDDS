@@ -1,5 +1,5 @@
 /* --- OBSERVER HIGHLIGHT LAYER & LOCK SYSTEM --- */
-.highlight-overlay { position: absolute; z-index: 9999; pointer-events: none; background-image: url('../../img/Highlight.png'); background-size: contain; background-repeat: no-repeat; background-position: center; opacity: 0; transition: opacity 0.2s ease-in-out; }
+.highlight-overlay { position: absolute; z-index: 9999; pointer-events: none; background-image: url('../img/highlight.png'); background-size: contain; background-repeat: no-repeat; background-position: center; opacity: 0; transition: opacity 0.2s ease-in-out; }
 .highlight-active { opacity: 1; }
 .ui-locked { pointer-events: none; opacity: 0.9; filter: grayscale(20%); }
 .ui-locked .push-button { pointer-events: auto; }

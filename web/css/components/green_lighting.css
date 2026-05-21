@@ -12,4 +12,6 @@
     opacity: 0; 
     transition: opacity 0.3s ease-out;
     pointer-events: none;
+    background-image: url('../img/img_pnl_systems_bkl_green.png');
+    background-size: cover;
 }
