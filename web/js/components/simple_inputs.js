@@ -15,8 +15,8 @@ function sendTextMessage() {
 
 // --- DISPLAY TEXT ROTATION ---
 var displayTexts = [
-    "VIRTUAL COCKPIT", 
-    "SISTEMA ACTIVO", 
+    "VIRTUAL COCKPIT DEMO", 
+    "SYSTEM STATUS: ONLINE",
     function() { 
         var s = (typeof speedValue !== 'undefined' ? Math.floor(speedValue) : "0");
         var a = (typeof altimeterValue !== 'undefined' ? Math.floor(altimeterValue) : "0");
@@ -76,10 +76,31 @@ function getOnButtonImage(elementId, state) {
 function getBiteButtonImage(elementId, state) {
     var suffix = state === 1 ? "_1" : "_0";
     var light = "";
-    if (isRedLightingActive || observerLightStates[elementId]) {
+    var obsState = observerLightStates[elementId] || 0;
+    
+    if (isRedLightingActive) {
         light = "_LIGHT";
+    } else {
+        if (obsState === 3) light = "_LIGHT";
+        else if (obsState === 2) light = "_LIGHTD";
+        else if (obsState === 1) light = "_LIGHTU";
     }
     return "img/BUTTON_BITE" + suffix + light + ".png";
+}
+
+function getYellowIndicatorImage(elementId) {
+    var baseName = elementId.replace("ind_yellow_", "YELLOW_").toUpperCase();
+    var light = observerLightStates[elementId] ? "_LIGHT" : "";
+    return "img/" + baseName + light + ".png";
+}
+
+function pressYellowIndicator(elementId) {
+    if (!isObserver) return;
+    var currentState = observerLightStates[elementId] || 0;
+    var newState = currentState === 0 ? 1 : 0;
+    if (typeof sendData === "function") {
+        sendData('obs_' + elementId, 'observer_light', newState, '');
+    }
 }
 
 function refreshRedLightingAssets() {
@@ -98,6 +119,15 @@ function refreshRedLightingAssets() {
         var btn = document.getElementById(btnId);
         if(btn) {
             btn.src = getBiteButtonImage(btnId, 0); 
+        }
+    }
+    // Refresh Yellow Indicators
+    var yellowInds = ['ind_yellow_hums', 'ind_yellow_fdr', 'ind_yellow_cvr'];
+    for(var i=0; i<yellowInds.length; i++) {
+        var indId = yellowInds[i];
+        var ind = document.getElementById(indId);
+        if(ind) {
+            ind.src = getYellowIndicatorImage(indId);
         }
     }
 }
@@ -214,10 +244,24 @@ function updateRedLightingFromROS(state) {
     refreshRedLightingAssets();
 }
 
-function pressBiteButton(elementId, topic, isPressed) {
+function pressBiteButton(event, elementId, topic, isPressed) {
+    var isTopHalf = false;
+    var btn = document.getElementById(elementId);
+    if (event && btn) {
+        var rect = btn.getBoundingClientRect();
+        // Fallback for touches or standard mouse events
+        var clientY = event.clientY || (event.touches && event.touches[0].clientY) || rect.top;
+        var y = clientY - rect.top;
+        if (y < rect.height / 2) {
+            isTopHalf = true;
+        }
+    }
+
     if (isObserver) {
         if (isPressed && !isRedLightingActive) {
-            var newState = observerLightStates[elementId] ? 0 : 1;
+            var currentState = observerLightStates[elementId] || 0;
+            var flag = isTopHalf ? 1 : 2;
+            var newState = currentState ^ flag;
             if (typeof sendData === "function") {
                 sendData('obs_' + elementId, 'observer_light', newState, '');
             }
@@ -225,11 +269,10 @@ function pressBiteButton(elementId, topic, isPressed) {
         return;
     }
 
-    var btn = document.getElementById(elementId);
     if (!btn) return;
 
     // Prevenir enviar múltiples ceros solo por hacer hover y salir
-    if (!isPressed && (btn.src.includes('_0.png') || btn.src.includes('_0_LIGHT.png'))) return;
+    if (!isPressed && btn.src.includes('_0')) return;
 
     var state = isPressed ? 1 : 0;
 

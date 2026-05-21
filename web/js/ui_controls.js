@@ -80,6 +80,16 @@ function updateDynamicMonitor(topic, friendlyName, textValue, cssClass) {
     var container = document.getElementById('monitor_content');
     if (!container) return;
 
+    // Crear secciones si no existen
+    var sectionEntrada = document.getElementById('monitor_section_entrada');
+    var sectionSalida = document.getElementById('monitor_section_salida');
+
+    if (!sectionEntrada) {
+        container.innerHTML = '<div class="monitor-section-title">Entrada</div><div id="monitor_section_entrada"></div><div class="monitor-section-title" style="margin-top: 15px;">Salida</div><div id="monitor_section_salida"></div>';
+        sectionEntrada = document.getElementById('monitor_section_entrada');
+        sectionSalida = document.getElementById('monitor_section_salida');
+    }
+
     var rowId = 'monitor_row_' + topic;
     var row = document.getElementById(rowId);
 
@@ -89,7 +99,12 @@ function updateDynamicMonitor(topic, friendlyName, textValue, cssClass) {
         row.className = 'monitor-row';
         row.id = rowId;
         row.innerHTML = '<span>' + friendlyName + ':</span> <span id="monitor_val_' + topic + '"></span>';
-        container.appendChild(row);
+        
+        if (topic.startsWith('obs_') || topic === 'messages') {
+            sectionSalida.appendChild(row);
+        } else {
+            sectionEntrada.appendChild(row);
+        }
     }
     
     var valSpan = document.getElementById('monitor_val_' + topic);
@@ -101,6 +116,7 @@ function updateDynamicMonitor(topic, friendlyName, textValue, cssClass) {
 
 // --- FULLSCREEN FOCUS LOGIC (ZOOM) ---
 function focusInstrument(element) {
+    if (isObserver) return;
     if (element.classList.contains('instrument-focused')) return; 
     
     closeFocus();
@@ -187,13 +203,25 @@ document.addEventListener('keydown', function(event) {
     if (event.key === "Escape") closeFocus();
 });
 
-// --- SAFE BOOT: DATA EXTRACTION ---
-function extractAndSendCurrentState() {
-    var components = document.querySelectorAll('.ros-component');
+// --- SAFE BOOT: DATA EXTRACTION & SYNC ---
+async function bootSequence() {
+    // Wait for ROS connection
+    while (typeof ros === 'undefined' || !ros.isConnected) {
+        await new Promise(r => setTimeout(r, 100));
+    }
 
-    components.forEach(function(comp) {
+    // Wait a bit for ROS 2 subscriptions (via rosbridge) to settle
+    await new Promise(r => setTimeout(r, 500));
+
+    var components = document.querySelectorAll('.ros-component');
+    
+    // 1. Register all components sequentially with a tiny delay to prevent flooding
+    for (let i = 0; i < components.length; i++) {
+        var comp = components[i];
         var topic = comp.getAttribute('data-topic');
         var type = comp.getAttribute('data-type');
+        if (!topic || !type) continue;
+
         var intVal = 0;
         var textVal = '';
 
@@ -210,9 +238,15 @@ function extractAndSendCurrentState() {
             textVal = comp.innerText || 'Sistema Listo';
         }
         
-        // Append 'register_' to prevent race conditions during boot
         if (typeof sendData === "function") {
             sendData(topic, 'register_' + type, intVal, textVal);
+            await new Promise(r => setTimeout(r, 20)); // 20ms stagger
         }
-    });
+    }
+
+    // 2. Finally, request sync from the server
+    if (typeof sendData === "function") {
+        console.log("Solicitando persistencia de estado...");
+        sendData('sync', 'system_request', 0, '');
+    }
 }

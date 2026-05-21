@@ -104,9 +104,9 @@
                      alt="Event Button 6">
 
                 <!-- Indicadores Estáticos Amarillos -->
-                <img id="ind_yellow_hums" src="img/YELLOW_HUMS.png" class="static-indicator" alt="Indicador HUMS">
-                <img id="ind_yellow_fdr" src="img/YELLOW_FDR.png" class="static-indicator" alt="Indicador FDR">
-                <img id="ind_yellow_cvr" src="img/YELLOW_CVR.png" class="static-indicator" alt="Indicador CVR">
+                <img id="ind_yellow_hums" src="img/YELLOW_HUMS.png" class="static-indicator" alt="Indicador HUMS" onmousedown="pressYellowIndicator('ind_yellow_hums')">
+                <img id="ind_yellow_fdr" src="img/YELLOW_FDR.png" class="static-indicator" alt="Indicador FDR" onmousedown="pressYellowIndicator('ind_yellow_fdr')">
+                <img id="ind_yellow_cvr" src="img/YELLOW_CVR.png" class="static-indicator" alt="Indicador CVR" onmousedown="pressYellowIndicator('ind_yellow_cvr')">
             </div>
 
             <div class="cockpit-panel panel-buttons" ondblclick="focusInstrument(this)">
@@ -209,27 +209,27 @@
                      class="ros-component push-button" 
                      data-topic="bite_button_0" 
                      data-type="push_button" 
-                     onmousedown="pressBiteButton('btn_bite_0', 'bite_button_0', true)" 
-                     onmouseup="pressBiteButton('btn_bite_0', 'bite_button_0', false)" 
-                     onmouseleave="pressBiteButton('btn_bite_0', 'bite_button_0', false)" 
+                     onmousedown="pressBiteButton(event, 'btn_bite_0', 'bite_button_0', true)" 
+                     onmouseup="pressBiteButton(event, 'btn_bite_0', 'bite_button_0', false)" 
+                     onmouseleave="pressBiteButton(event, 'btn_bite_0', 'bite_button_0', false)" 
                      alt="BITE Button 0">
 
                 <img id="btn_bite_1" src="img/BUTTON_BITE_0.png" 
                      class="ros-component push-button" 
                      data-topic="bite_button_1" 
                      data-type="push_button" 
-                     onmousedown="pressBiteButton('btn_bite_1', 'bite_button_1', true)" 
-                     onmouseup="pressBiteButton('btn_bite_1', 'bite_button_1', false)" 
-                     onmouseleave="pressBiteButton('btn_bite_1', 'bite_button_1', false)" 
+                     onmousedown="pressBiteButton(event, 'btn_bite_1', 'bite_button_1', true)" 
+                     onmouseup="pressBiteButton(event, 'btn_bite_1', 'bite_button_1', false)" 
+                     onmouseleave="pressBiteButton(event, 'btn_bite_1', 'bite_button_1', false)" 
                      alt="BITE Button 1">
 
                 <img id="btn_bite_2" src="img/BUTTON_BITE_0.png" 
                      class="ros-component push-button" 
                      data-topic="bite_button_2" 
                      data-type="push_button" 
-                     onmousedown="pressBiteButton('btn_bite_2', 'bite_button_2', true)" 
-                     onmouseup="pressBiteButton('btn_bite_2', 'bite_button_2', false)" 
-                     onmouseleave="pressBiteButton('btn_bite_2', 'bite_button_2', false)" 
+                     onmousedown="pressBiteButton(event, 'btn_bite_2', 'bite_button_2', true)" 
+                     onmouseup="pressBiteButton(event, 'btn_bite_2', 'bite_button_2', false)" 
+                     onmouseleave="pressBiteButton(event, 'btn_bite_2', 'bite_button_2', false)" 
                      alt="BITE Button 2">
 
                 <img id="btn_lighting_red_0" src="img/BUTTON_LIGHTING_RED_0.png" 
@@ -340,7 +340,7 @@
                         </div>
                         <div class="control-row" style="color: #888;">
                             <button class="btn-arrow" onmousedown="startAltimeterStepAdjust(-1, event)" onmouseup="stopAltimeterStepAdjust()" onmouseleave="stopAltimeterStepAdjust()">&lt;</button>
-                            <span id="step_disp_altitude">01,00</span>
+                            <span id="step_disp_altitude">10,00</span>
                             <button class="btn-arrow" onmousedown="startAltimeterStepAdjust(1, event)" onmouseup="stopAltimeterStepAdjust()" onmouseleave="stopAltimeterStepAdjust()">&gt;</button>
                         </div>
                     </div>

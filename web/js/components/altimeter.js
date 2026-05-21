@@ -1,27 +1,27 @@
-let altimeterValue = 0;
+// --- ALTIMETER LOGIC ---
 let altimeterStep = 10;
-let altimeterAdjustInterval = null;
+let altimeterValue = 0;
 let altimeterStepInterval = null;
+let altimeterAdjustInterval = null;
 
 function startAltimeterStepAdjust(dir, e) {
-    if(e) e.stopPropagation();
+    if (e) { e.preventDefault(); e.stopPropagation(); }
     adjustAltimeterStep(dir);
     if(altimeterStepInterval) clearInterval(altimeterStepInterval);
     altimeterStepInterval = setInterval(() => adjustAltimeterStep(dir), 150);
 }
 
-function stopAltimeterStepAdjust() { 
-    clearInterval(altimeterStepInterval); 
+function stopAltimeterStepAdjust() {
+    clearInterval(altimeterStepInterval);
 }
 
 function adjustAltimeterStep(dir) {
     altimeterStep += (dir * 10);
-    if (altimeterStep < 10) altimeterStep = 10; 
-    if (altimeterStep > 1000) altimeterStep = 1000; 
-    let disp = document.getElementById('step_disp_altitude');
+    if (altimeterStep < 10) altimeterStep = 10;
+    if (altimeterStep > 1000) altimeterStep = 1000;
+    var disp = document.getElementById('step_disp_altitude');
     if(disp) disp.innerText = formatInstrumentNumber(altimeterStep);
 }
-
 function startAltimeterAdjust(dir, e) {
     if(e) e.stopPropagation();
     adjustAltimeter(dir);

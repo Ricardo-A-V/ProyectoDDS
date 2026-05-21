@@ -8,6 +8,8 @@
 #include <iostream>
 #include <iomanip>
 #include <fstream>
+#include <thread>
+#include <chrono>
 
 struct ElementData
 {
@@ -20,6 +22,46 @@ std::map<std::string, ElementData> ui_states;
 rclcpp::Publisher<proyecto_dds::msg::ElementState>::SharedPtr publisher_;
 
 // --- DATA PERSISTENCE ---
+void load_state()
+{
+    std::ifstream input_file("/root/ros_ws/estado.txt");
+    if (!input_file.is_open()) return;
+
+    std::string line;
+    while (std::getline(input_file, line))
+    {
+        size_t colon_pos = line.find(": ");
+        if (colon_pos != std::string::npos)
+        {
+            std::string name = line.substr(0, colon_pos);
+            std::string val_str = line.substr(colon_pos + 2);
+
+            ElementData data;
+            // Adivinamos el tipo en base al nombre o formato para restaurar correctamente
+            if (name == "messages") {
+                data.type = "display";
+                data.text_val = val_str;
+                data.int_val = 0;
+            } else {
+                // Infer type roughly based on naming convention
+                if (name.find("speed") != std::string::npos || name.find("altitude") != std::string::npos) data.type = "gauge";
+                else if (name.find("dial") != std::string::npos || name == "brightness") data.type = "dial";
+                else if (name.find("switch") != std::string::npos) data.type = "switch3";
+                else if (name.find("on_button_") != std::string::npos || name.find("lighting_red") != std::string::npos || name == "light") data.type = "toggle_button";
+                else data.type = "push_button"; // Default fallback (includes obs_ variables)
+
+                try {
+                    data.int_val = std::stoll(val_str);
+                } catch (...) {
+                    data.int_val = 0;
+                }
+            }
+            ui_states[name] = data;
+        }
+    }
+    input_file.close();
+}
+
 void save_clean_state()
 {
     std::ofstream output_file("/root/ros_ws/estado.txt");
@@ -136,6 +178,8 @@ void handle_request(
             message.int_value = data.int_val;
             message.text_value = data.text_val;
             publisher_->publish(message);
+            // Delay vital para evitar el descarte de mensajes (flooding) en rosbridge
+            std::this_thread::sleep_for(std::chrono::milliseconds(15));
         }
         response->success = true;
         response->message = "Sincronizacion completada";
@@ -214,10 +258,16 @@ int main(int argc, char **argv)
     std::shared_ptr<rclcpp::Node> node = rclcpp::Node::make_shared("dashboard_server");
 
     auto service = node->create_service<proyecto_dds::srv::ControlElement>("control_ui", &handle_request);
-    publisher_ = node->create_publisher<proyecto_dds::msg::ElementState>("gui_updates", 10);
+    publisher_ = node->create_publisher<proyecto_dds::msg::ElementState>("gui_updates", 100);
 
+    // Cargar estado previo antes de dibujar por primera vez
+    load_state();
     draw_dashboard();
-    save_clean_state();
+    
+    // Solo guardamos (lo que pisa el archivo) si no conseguimos cargar nada y está vacío
+    if (ui_states.empty()) {
+        save_clean_state();
+    }
 
     rclcpp::spin(node);
     rclcpp::shutdown();

@@ -118,18 +118,20 @@ listener.subscribe(function(message) {
         if (btn) btn.src = message.int_value === 1 ? 'img/DISPLAY_BUTTON_1.png' : 'img/DISPLAY_BUTTON_0.png';
         modifiedElementId = btnId;
     }
-    else if (message.name.startsWith('obs_btn_')) {
-        var btnId = message.name.replace('obs_', '');
+    else if (message.name.startsWith('obs_')) {
+        var elemId = message.name.replace('obs_', '');
         if (typeof observerLightStates !== 'undefined') {
-            observerLightStates[btnId] = (message.int_value === 1);
+            observerLightStates[elemId] = message.int_value;
         }
-        var btn = document.getElementById(btnId);
-        if (btn) {
-            if (btnId.includes('btn_on_') && typeof getOnButtonImage === "function") {
-                var state = toggleOnButtonStates[btnId] || 0;
-                btn.src = getOnButtonImage(btnId, state);
-            } else if (btnId.includes('btn_bite_') && typeof getBiteButtonImage === "function") {
-                btn.src = getBiteButtonImage(btnId, 0);
+        var elem = document.getElementById(elemId);
+        if (elem) {
+            if (elemId.includes('btn_on_') && typeof getOnButtonImage === "function") {
+                var state = toggleOnButtonStates[elemId] || 0;
+                elem.src = getOnButtonImage(elemId, state);
+            } else if (elemId.includes('btn_bite_') && typeof getBiteButtonImage === "function") {
+                elem.src = getBiteButtonImage(elemId, 0);
+            } else if (elemId.includes('ind_yellow_') && typeof getYellowIndicatorImage === "function") {
+                elem.src = getYellowIndicatorImage(elemId);
             }
         }
         // No se asigna modifiedElementId para evitar el highlight del observador
