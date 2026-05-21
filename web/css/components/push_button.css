@@ -6,127 +6,127 @@
 }
 
 /* Specific position for event button 0 */
-#btn_event_0 {
+#btn_hm_event {
     width: 90px;
     top: 37px;
     left: 686px;
 }
 
-#btn_event_1 {
+#btn_hm_erase {
     width: 90px;
     top: 132px;
     left: 686px;
 }
 
-#btn_event_2 {
+#btn_hm_test {
     width: 90px;
     top: 231px;
     left: 686px;
 }
 
-#btn_event_3 {
+#btn_hm_enter {
     width: 90px;
     top: 231px;
     left: 540px;
 }
 
-#btn_event_4 {
+#btn_hm_down {
     width: 90px;
     top: 231px;
     left: 394px;
 }
 
-#btn_event_5 {
+#btn_hm_up {
     width: 90px;
     top: 231px;
     left: 248px;
 }
 
-#btn_event_6 {
+#btn_hm_back {
     width: 90px;
     top: 231px;
     left: 102px;
 }
 
-#btn_on_0 {
+#btn_sas_p1 {
     width: 78px;
     top: 66px;
     left: 114px;
 }
 
-#btn_on_1 {
+#btn_sas_r1 {
     width: 78px;
     top: 66px;
     left: 203px;
 }
 
-#btn_on_2 {
+#btn_sas_y1 {
     width: 78px;
     top: 66px;
     left: 292px;
 }
 
-#btn_on_3 {
+#btn_sas_c1 {
     width: 78px;
     top: 66px;
     left: 381px;
 }
 
-#btn_on_4 {
+#btn_sas_p2 {
     width: 78px;
     top: 151px;
     left: 114px;
 }
 
-#btn_on_5 {
+#btn_sas_r2 {
     width: 78px;
     top: 151px;
     left: 203px;
 }
 
-#btn_on_6 {
+#btn_sas_y2 {
     width: 78px;
     top: 151px;
     left: 292px;
 }
 
-#btn_on_7 {
+#btn_sas_c2 {
     width: 78px;
     top: 151px;
     left: 381px;
 }
 
-#btn_on_8 {
+#btn_sas_bar {
     width: 78px;
     top: 66px;
     left: 525px;
 }
 
-#btn_on_9 {
+#btn_sas_rad {
     width: 78px;
     top: 346px;
     left: 525px;
 }
 
-#btn_bite_0{
+#btn_ase_bite{
     width: 78px;
     top: 264px;
     left: 86px;
 }
 
-#btn_bite_1{
+#btn_sys1_bite{
     width: 78px;
     top: 310px;
     left: 220px;
 }
 
-#btn_bite_2{
+#btn_sys2_bite{
     width: 78px;
     top: 472px;
     left: 382px;
 }
 
-#btn_lighting_red_0 {
+#btn_lcp_test {
     width: 38px;
     top: 287px;
     left: 529px;

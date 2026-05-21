@@ -36,77 +36,77 @@
                 <!-- Pantalla Principal (Display) -->
                 <div id="main_virtual_display" class="virtual-display-container">
                     <img src="img/DISPLAY_DISPLAY.png" alt="Pantalla Principal">
-                    <div class="virtual-display-text">VIRTUAL COCKPIT</div>
+                    <div class="virtual-display-text">VIRTUAL COCKPIT: ACTIVE</div>
                 </div>
 
                 <!-- Botones Momentáneos (Push Buttons) -->
-                <img id="btn_event_0" src="img/DISPLAY_BUTTON_0.png" 
+                <img id="btn_hm_event" src="img/DISPLAY_BUTTON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="event_button_0" 
+                     data-topic="btn_hm_event" 
                      data-type="push_button" 
-                     onmousedown="pressEventButton('btn_event_0', 'event_button_0', true)" 
-                     onmouseup="pressEventButton('btn_event_0', 'event_button_0', false)" 
-                     onmouseleave="pressEventButton('btn_event_0', 'event_button_0', false)" 
+                     onmousedown="pressEventButton('btn_hm_event', 'btn_hm_event', true)" 
+                     onmouseup="pressEventButton('btn_hm_event', 'btn_hm_event', false)" 
+                     onmouseleave="pressEventButton('btn_hm_event', 'btn_hm_event', false)" 
                      alt="Event Button 0">
 
-                <img id="btn_event_1" src="img/DISPLAY_BUTTON_0.png" 
+                <img id="btn_hm_erase" src="img/DISPLAY_BUTTON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="event_button_1" 
+                     data-topic="btn_hm_erase" 
                      data-type="push_button" 
-                     onmousedown="pressEventButton('btn_event_1', 'event_button_1', true)" 
-                     onmouseup="pressEventButton('btn_event_1', 'event_button_1', false)" 
-                     onmouseleave="pressEventButton('btn_event_1', 'event_button_1', false)" 
+                     onmousedown="pressEventButton('btn_hm_erase', 'btn_hm_erase', true)" 
+                     onmouseup="pressEventButton('btn_hm_erase', 'btn_hm_erase', false)" 
+                     onmouseleave="pressEventButton('btn_hm_erase', 'btn_hm_erase', false)" 
                      alt="Event Button 1">
 
-                <img id="btn_event_2" src="img/DISPLAY_BUTTON_0.png" 
+                <img id="btn_hm_test" src="img/DISPLAY_BUTTON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="event_button_2" 
+                     data-topic="btn_hm_test" 
                      data-type="push_button" 
-                     onmousedown="pressEventButton('btn_event_2', 'event_button_2', true)" 
-                     onmouseup="pressEventButton('btn_event_2', 'event_button_2', false)" 
-                     onmouseleave="pressEventButton('btn_event_2', 'event_button_2', false)" 
+                     onmousedown="pressEventButton('btn_hm_test', 'btn_hm_test', true)" 
+                     onmouseup="pressEventButton('btn_hm_test', 'btn_hm_test', false)" 
+                     onmouseleave="pressEventButton('btn_hm_test', 'btn_hm_test', false)" 
                      alt="Event Button 2">
 
-                <img id="btn_event_3" src="img/DISPLAY_BUTTON_0.png" 
+                <img id="btn_hm_enter" src="img/DISPLAY_BUTTON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="event_button_3" 
+                     data-topic="btn_hm_enter" 
                      data-type="push_button" 
-                     onmousedown="pressEventButton('btn_event_3', 'event_button_3', true)" 
-                     onmouseup="pressEventButton('btn_event_3', 'event_button_3', false)" 
-                     onmouseleave="pressEventButton('btn_event_3', 'event_button_3', false)" 
+                     onmousedown="pressEventButton('btn_hm_enter', 'btn_hm_enter', true)" 
+                     onmouseup="pressEventButton('btn_hm_enter', 'btn_hm_enter', false)" 
+                     onmouseleave="pressEventButton('btn_hm_enter', 'btn_hm_enter', false)" 
                      alt="Event Button 3">
 
-                <img id="btn_event_4" src="img/DISPLAY_BUTTON_0.png" 
+                <img id="btn_hm_down" src="img/DISPLAY_BUTTON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="event_button_4" 
+                     data-topic="btn_hm_down" 
                      data-type="push_button" 
-                     onmousedown="pressEventButton('btn_event_4', 'event_button_4', true); cycleDisplayText(-1)" 
-                     onmouseup="pressEventButton('btn_event_4', 'event_button_4', false)" 
-                     onmouseleave="pressEventButton('btn_event_4', 'event_button_4', false)" 
+                     onmousedown="pressEventButton('btn_hm_down', 'btn_hm_down', true); cycleDisplayText(-1)" 
+                     onmouseup="pressEventButton('btn_hm_down', 'btn_hm_down', false)" 
+                     onmouseleave="pressEventButton('btn_hm_down', 'btn_hm_down', false)" 
                      alt="Event Button 4">
 
-                <img id="btn_event_5" src="img/DISPLAY_BUTTON_0.png" 
+                <img id="btn_hm_up" src="img/DISPLAY_BUTTON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="event_button_5" 
+                     data-topic="btn_hm_up" 
                      data-type="push_button" 
-                     onmousedown="pressEventButton('btn_event_5', 'event_button_5', true); cycleDisplayText(1)" 
-                     onmouseup="pressEventButton('btn_event_5', 'event_button_5', false)" 
-                     onmouseleave="pressEventButton('btn_event_5', 'event_button_5', false)" 
+                     onmousedown="pressEventButton('btn_hm_up', 'btn_hm_up', true); cycleDisplayText(1)" 
+                     onmouseup="pressEventButton('btn_hm_up', 'btn_hm_up', false)" 
+                     onmouseleave="pressEventButton('btn_hm_up', 'btn_hm_up', false)" 
                      alt="Event Button 5">
 
-                <img id="btn_event_6" src="img/DISPLAY_BUTTON_0.png" 
+                <img id="btn_hm_back" src="img/DISPLAY_BUTTON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="event_button_6" 
+                     data-topic="btn_hm_back" 
                      data-type="push_button" 
-                     onmousedown="pressEventButton('btn_event_6', 'event_button_6', true)" 
-                     onmouseup="pressEventButton('btn_event_6', 'event_button_6', false)" 
-                     onmouseleave="pressEventButton('btn_event_6', 'event_button_6', false)" 
+                     onmousedown="pressEventButton('btn_hm_back', 'btn_hm_back', true)" 
+                     onmouseup="pressEventButton('btn_hm_back', 'btn_hm_back', false)" 
+                     onmouseleave="pressEventButton('btn_hm_back', 'btn_hm_back', false)" 
                      alt="Event Button 6">
 
                 <!-- Indicadores Estáticos Amarillos -->
-                <img id="ind_yellow_hums" src="img/YELLOW_HUMS.png" class="static-indicator" alt="Indicador HUMS" onmousedown="pressYellowIndicator('ind_yellow_hums')">
-                <img id="ind_yellow_fdr" src="img/YELLOW_FDR.png" class="static-indicator" alt="Indicador FDR" onmousedown="pressYellowIndicator('ind_yellow_fdr')">
-                <img id="ind_yellow_cvr" src="img/YELLOW_CVR.png" class="static-indicator" alt="Indicador CVR" onmousedown="pressYellowIndicator('ind_yellow_cvr')">
+                <img id="ind_hm_hums" src="img/YELLOW_HUMS.png" class="static-indicator" data-topic="ind_hm_hums" data-type="indicator" alt="Indicador HUMS" onmousedown="pressYellowIndicator('ind_hm_hums')">
+                <img id="ind_hm_fdr" src="img/YELLOW_FDR.png" class="static-indicator" data-topic="ind_hm_fdr" data-type="indicator" alt="Indicador FDR" onmousedown="pressYellowIndicator('ind_hm_fdr')">
+                <img id="ind_hm_cvr" src="img/YELLOW_CVR.png" class="static-indicator" data-topic="ind_hm_cvr" data-type="indicator" alt="Indicador CVR" onmousedown="pressYellowIndicator('ind_hm_cvr')">
             </div>
 
             <div class="cockpit-panel panel-buttons" ondblclick="focusInstrument(this)">
@@ -119,159 +119,159 @@
                 <img id="green_light_panel_horizontal" src="img/GREEN_LIGHT_PANEL_HORIZONTAL.png" class="green-light-panel" alt="Green Light Panel Horizontal">
                 <img id="green_light_panel_vertical" src="img/GREEN_LIGHT_PANEL_VERTICAL.png" class="green-light-panel" alt="Green Light Panel Vertical">
 
-                <img id="btn_on_0" src="img/BUTTON_ON_0.png" 
+                <img id="btn_sas_p1" src="img/BUTTON_ON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="on_button_0" 
+                     data-topic="btn_sas_p1" 
                      data-type="push_button" 
-                     onmousedown="pressOnButton('btn_on_0', 'on_button_0', true)" 
-                     onmouseup="pressOnButton('btn_on_0', 'on_button_0', false)" 
-                     onmouseleave="pressOnButton('btn_on_0', 'on_button_0', false)" 
+                     onmousedown="pressOnButton('btn_sas_p1', 'btn_sas_p1', true)" 
+                     onmouseup="pressOnButton('btn_sas_p1', 'btn_sas_p1', false)" 
+                     onmouseleave="pressOnButton('btn_sas_p1', 'btn_sas_p1', false)" 
                      alt="ON Button 0">
 
-                <img id="btn_on_1" src="img/BUTTON_ON_0.png" 
+                <img id="btn_sas_r1" src="img/BUTTON_ON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="on_button_1" 
+                     data-topic="btn_sas_r1" 
                      data-type="push_button" 
-                     onmousedown="pressOnButton('btn_on_1', 'on_button_1', true)" 
-                     onmouseup="pressOnButton('btn_on_1', 'on_button_1', false)" 
-                     onmouseleave="pressOnButton('btn_on_1', 'on_button_1', false)" 
+                     onmousedown="pressOnButton('btn_sas_r1', 'btn_sas_r1', true)" 
+                     onmouseup="pressOnButton('btn_sas_r1', 'btn_sas_r1', false)" 
+                     onmouseleave="pressOnButton('btn_sas_r1', 'btn_sas_r1', false)" 
                      alt="ON Button 1">
 
-                <img id="btn_on_2" src="img/BUTTON_ON_0.png" 
+                <img id="btn_sas_y1" src="img/BUTTON_ON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="on_button_2" 
+                     data-topic="btn_sas_y1" 
                      data-type="push_button" 
-                     onmousedown="pressOnButton('btn_on_2', 'on_button_2', true)" 
-                     onmouseup="pressOnButton('btn_on_2', 'on_button_2', false)" 
-                     onmouseleave="pressOnButton('btn_on_2', 'on_button_2', false)" 
+                     onmousedown="pressOnButton('btn_sas_y1', 'btn_sas_y1', true)" 
+                     onmouseup="pressOnButton('btn_sas_y1', 'btn_sas_y1', false)" 
+                     onmouseleave="pressOnButton('btn_sas_y1', 'btn_sas_y1', false)" 
                      alt="ON Button 2">
 
-                <img id="btn_on_3" src="img/BUTTON_ON_0.png" 
+                <img id="btn_sas_c1" src="img/BUTTON_ON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="on_button_3" 
+                     data-topic="btn_sas_c1" 
                      data-type="toggle_button" 
-                     onclick="toggleOnButton('btn_on_3', 'on_button_3')" 
+                     onclick="toggleOnButton('btn_sas_c1', 'btn_sas_c1')" 
                      alt="ON Button 3">
 
-                <img id="btn_on_4" src="img/BUTTON_ON_0.png" 
+                <img id="btn_sas_p2" src="img/BUTTON_ON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="on_button_4" 
+                     data-topic="btn_sas_p2" 
                      data-type="push_button" 
-                     onmousedown="pressOnButton('btn_on_4', 'on_button_4', true)" 
-                     onmouseup="pressOnButton('btn_on_4', 'on_button_4', false)" 
-                     onmouseleave="pressOnButton('btn_on_4', 'on_button_4', false)" 
+                     onmousedown="pressOnButton('btn_sas_p2', 'btn_sas_p2', true)" 
+                     onmouseup="pressOnButton('btn_sas_p2', 'btn_sas_p2', false)" 
+                     onmouseleave="pressOnButton('btn_sas_p2', 'btn_sas_p2', false)" 
                      alt="ON Button 4">
 
-                <img id="btn_on_5" src="img/BUTTON_ON_0.png" 
+                <img id="btn_sas_r2" src="img/BUTTON_ON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="on_button_5" 
+                     data-topic="btn_sas_r2" 
                      data-type="push_button" 
-                     onmousedown="pressOnButton('btn_on_5', 'on_button_5', true)" 
-                     onmouseup="pressOnButton('btn_on_5', 'on_button_5', false)" 
-                     onmouseleave="pressOnButton('btn_on_5', 'on_button_5', false)" 
+                     onmousedown="pressOnButton('btn_sas_r2', 'btn_sas_r2', true)" 
+                     onmouseup="pressOnButton('btn_sas_r2', 'btn_sas_r2', false)" 
+                     onmouseleave="pressOnButton('btn_sas_r2', 'btn_sas_r2', false)" 
                      alt="ON Button 5">
 
-                <img id="btn_on_6" src="img/BUTTON_ON_0.png" 
+                <img id="btn_sas_y2" src="img/BUTTON_ON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="on_button_6" 
+                     data-topic="btn_sas_y2" 
                      data-type="push_button" 
-                     onmousedown="pressOnButton('btn_on_6', 'on_button_6', true)" 
-                     onmouseup="pressOnButton('btn_on_6', 'on_button_6', false)" 
-                     onmouseleave="pressOnButton('btn_on_6', 'on_button_6', false)" 
+                     onmousedown="pressOnButton('btn_sas_y2', 'btn_sas_y2', true)" 
+                     onmouseup="pressOnButton('btn_sas_y2', 'btn_sas_y2', false)" 
+                     onmouseleave="pressOnButton('btn_sas_y2', 'btn_sas_y2', false)" 
                      alt="ON Button 6">
 
-                <img id="btn_on_7" src="img/BUTTON_ON_0.png" 
+                <img id="btn_sas_c2" src="img/BUTTON_ON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="on_button_7" 
+                     data-topic="btn_sas_c2" 
                      data-type="toggle_button" 
-                     onclick="toggleOnButton('btn_on_7', 'on_button_7')" 
+                     onclick="toggleOnButton('btn_sas_c2', 'btn_sas_c2')" 
                      alt="ON Button 7">
 
-                <img id="btn_on_8" src="img/BUTTON_ON_0.png" 
+                <img id="btn_sas_bar" src="img/BUTTON_ON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="on_button_8" 
+                     data-topic="btn_sas_bar" 
                      data-type="push_button" 
-                     onmousedown="pressOnButton('btn_on_8', 'on_button_8', true)" 
-                     onmouseup="pressOnButton('btn_on_8', 'on_button_8', false)" 
-                     onmouseleave="pressOnButton('btn_on_8', 'on_button_8', false)" 
+                     onmousedown="pressOnButton('btn_sas_bar', 'btn_sas_bar', true)" 
+                     onmouseup="pressOnButton('btn_sas_bar', 'btn_sas_bar', false)" 
+                     onmouseleave="pressOnButton('btn_sas_bar', 'btn_sas_bar', false)" 
                      alt="ON Button 8">
 
-                <img id="btn_on_9" src="img/BUTTON_ON_0.png" 
+                <img id="btn_sas_rad" src="img/BUTTON_ON_0.png" 
                      class="ros-component push-button" 
-                     data-topic="on_button_9" 
+                     data-topic="btn_sas_rad" 
                      data-type="push_button" 
-                     onmousedown="pressOnButton('btn_on_9', 'on_button_9', true)" 
-                     onmouseup="pressOnButton('btn_on_9', 'on_button_9', false)" 
-                     onmouseleave="pressOnButton('btn_on_9', 'on_button_9', false)" 
+                     onmousedown="pressOnButton('btn_sas_rad', 'btn_sas_rad', true)" 
+                     onmouseup="pressOnButton('btn_sas_rad', 'btn_sas_rad', false)" 
+                     onmouseleave="pressOnButton('btn_sas_rad', 'btn_sas_rad', false)" 
                      alt="ON Button 9">
 
-                <img id="btn_bite_0" src="img/BUTTON_BITE_0.png" 
+                <img id="btn_ase_bite" src="img/BUTTON_BITE_0.png" 
                      class="ros-component push-button" 
-                     data-topic="bite_button_0" 
+                     data-topic="btn_ase_bite" 
                      data-type="push_button" 
-                     onmousedown="pressBiteButton(event, 'btn_bite_0', 'bite_button_0', true)" 
-                     onmouseup="pressBiteButton(event, 'btn_bite_0', 'bite_button_0', false)" 
-                     onmouseleave="pressBiteButton(event, 'btn_bite_0', 'bite_button_0', false)" 
+                     onmousedown="pressBiteButton(event, 'btn_ase_bite', 'btn_ase_bite', true)" 
+                     onmouseup="pressBiteButton(event, 'btn_ase_bite', 'btn_ase_bite', false)" 
+                     onmouseleave="pressBiteButton(event, 'btn_ase_bite', 'btn_ase_bite', false)" 
                      alt="BITE Button 0">
 
-                <img id="btn_bite_1" src="img/BUTTON_BITE_0.png" 
+                <img id="btn_sys1_bite" src="img/BUTTON_BITE_0.png" 
                      class="ros-component push-button" 
-                     data-topic="bite_button_1" 
+                     data-topic="btn_sys1_bite" 
                      data-type="push_button" 
-                     onmousedown="pressBiteButton(event, 'btn_bite_1', 'bite_button_1', true)" 
-                     onmouseup="pressBiteButton(event, 'btn_bite_1', 'bite_button_1', false)" 
-                     onmouseleave="pressBiteButton(event, 'btn_bite_1', 'bite_button_1', false)" 
+                     onmousedown="pressBiteButton(event, 'btn_sys1_bite', 'btn_sys1_bite', true)" 
+                     onmouseup="pressBiteButton(event, 'btn_sys1_bite', 'btn_sys1_bite', false)" 
+                     onmouseleave="pressBiteButton(event, 'btn_sys1_bite', 'btn_sys1_bite', false)" 
                      alt="BITE Button 1">
 
-                <img id="btn_bite_2" src="img/BUTTON_BITE_0.png" 
+                <img id="btn_sys2_bite" src="img/BUTTON_BITE_0.png" 
                      class="ros-component push-button" 
-                     data-topic="bite_button_2" 
+                     data-topic="btn_sys2_bite" 
                      data-type="push_button" 
-                     onmousedown="pressBiteButton(event, 'btn_bite_2', 'bite_button_2', true)" 
-                     onmouseup="pressBiteButton(event, 'btn_bite_2', 'bite_button_2', false)" 
-                     onmouseleave="pressBiteButton(event, 'btn_bite_2', 'bite_button_2', false)" 
+                     onmousedown="pressBiteButton(event, 'btn_sys2_bite', 'btn_sys2_bite', true)" 
+                     onmouseup="pressBiteButton(event, 'btn_sys2_bite', 'btn_sys2_bite', false)" 
+                     onmouseleave="pressBiteButton(event, 'btn_sys2_bite', 'btn_sys2_bite', false)" 
                      alt="BITE Button 2">
 
-                <img id="btn_lighting_red_0" src="img/BUTTON_LIGHTING_RED_0.png" 
+                <img id="btn_lcp_test" src="img/BUTTON_LIGHTING_RED_0.png" 
                      class="ros-component push-button" 
-                     data-topic="lighting_red_button_0" 
+                     data-topic="btn_lcp_test" 
                      data-type="toggle_button" 
-                     onclick="toggleLightingRedButton('btn_lighting_red_0', 'lighting_red_button_0')" 
+                     onclick="toggleLightingRedButton('btn_lcp_test', 'btn_lcp_test')" 
                      alt="LIGHTING RED Button 0">
 
-                <div id="switch_lighting_0" class="ros-component lighting-switch-container" data-topic="lighting_switch_0" data-type="switch3">
+                <div id="sw_lcp_mode" class="ros-component lighting-switch-container" data-topic="sw_lcp_mode" data-type="switch3">
                     <!-- Target invisible para el highlight -->
                     <div id="switch_lighting_0_target" class="switch-highlight-target"></div>
 
-                    <div class="switch-zone zone-0" onmousedown="setLightingSwitch('switch_lighting_0', 'lighting_switch_0', 0)"></div>
-                    <div class="switch-zone zone-1" onmousedown="setLightingSwitch('switch_lighting_0', 'lighting_switch_0', 1)"></div>
-                    <div class="switch-zone zone-2" onmousedown="setLightingSwitch('switch_lighting_0', 'lighting_switch_0', 2)"></div>
+                    <div class="switch-zone zone-0" onmousedown="setLightingSwitch('sw_lcp_mode', 'sw_lcp_mode', 0)"></div>
+                    <div class="switch-zone zone-1" onmousedown="setLightingSwitch('sw_lcp_mode', 'sw_lcp_mode', 1)"></div>
+                    <div class="switch-zone zone-2" onmousedown="setLightingSwitch('sw_lcp_mode', 'sw_lcp_mode', 2)"></div>
                     
                     <img id="switch_lighting_0_img_0" src="img/BUTTON_LIGHTING_SWITCH_0.png" class="switch-img switch-img-0 active" alt="Switch State 0">
                     <img id="switch_lighting_0_img_1" src="img/BUTTON_LIGHTING_SWITCH_1.png" class="switch-img switch-img-1" alt="Switch State 1">
                     <img id="switch_lighting_0_img_2" src="img/BUTTON_LIGHTING_SWITCH_2.png" class="switch-img switch-img-2" alt="Switch State 2">
                 </div>
 
-                <img id="dial_dim" src="img/BUTTON_DIAL.png"
+                <img id="knob_dim" src="img/BUTTON_DIAL.png"
                      class="ros-component visual-dial"
-                     data-topic="dial_dim"
+                     data-topic="knob_dim"
                      data-type="dial"
-                     onmousedown="startVisualDialRotation(event, 'dial_dim')"
+                     onmousedown="startVisualDialRotation(event, 'knob_dim')"
                      onmouseup="stopVisualDialRotation()"
                      onmouseleave="stopVisualDialRotation()"
                      alt="DIM Dial">
 
-                <img id="dial_lighting" src="img/BUTTON_DIAL.png"
+                <img id="knob_lcp_bright" src="img/BUTTON_DIAL.png"
                      class="ros-component visual-dial"
-                     data-topic="dial_lighting"
+                     data-topic="knob_lcp_bright"
                      data-type="dial"
-                     onmousedown="startVisualDialRotation(event, 'dial_lighting')"
+                     onmousedown="startVisualDialRotation(event, 'knob_lcp_bright')"
                      onmouseup="stopVisualDialRotation()"
                      onmouseleave="stopVisualDialRotation()"
                      alt="LIGHTING Dial">
 
                 <!-- Cross / Joystick Components -->
-                <div id="cross_joystick" class="ros-component cross-container" data-topic="cross_input" data-type="cross"
+                <div id="cross_joystick" class="ros-component cross-container" data-topic="hat_trim" data-type="cross"
                      onmousedown="handleCrossMouseDown(event, 'cross_joystick', false)"
                      onmouseup="handleCrossMouseUp('cross_joystick')"
                      onmouseleave="handleCrossMouseUp('cross_joystick')">
@@ -280,7 +280,7 @@
                     <img id="cross_stick" src="img/CROSS_STICK.png" class="cross-stick" alt="Cross Stick">
                 </div>
 
-                <div id="crossh_joystick" class="ros-component crossh-container" data-topic="crossh_input" data-type="crossh"
+                <div id="crossh_joystick" class="ros-component crossh-container" data-topic="sw_hdg_trim" data-type="crossh"
                      onmousedown="handleCrossMouseDown(event, 'crossh_joystick', true)"
                      onmouseup="handleCrossMouseUp('crossh_joystick')"
                      onmouseleave="handleCrossMouseUp('crossh_joystick')">
@@ -292,7 +292,7 @@
 
             <div class="cockpit-panel panel-clocks">
                 
-                <div id="gauge_speed" class="gauge-container ros-component" ondblclick="focusInstrument(this)" data-topic="speed" data-type="gauge" data-global-var="speedValue">
+                <div id="gauge_speed" class="gauge-container ros-component" ondblclick="focusInstrument(this)" data-topic="gauge_vsi" data-type="gauge" data-global-var="speedValue">
                     <img src="img/VELOCIMETER.png" class="gauge-bg" alt="Fondo Velocímetro">
                     <img id="img_speed_needle" src="img/VELOCIMETER_NEEDLE.png" class="gauge-needle" alt="Aguja">
                     
@@ -310,7 +310,7 @@
                     </div>
                 </div>
 
-                <div id="gauge_altitude" class="gauge-container ros-component" ondblclick="focusInstrument(this)" data-topic="altitude" data-type="gauge" data-global-var="altimeterValue">
+                <div id="gauge_altitude" class="gauge-container ros-component" ondblclick="focusInstrument(this)" data-topic="gauge_alt" data-type="gauge" data-global-var="altimeterValue">
                     <img id="img_altimeter_bg" src="img/ALTIMETER.png" class="gauge-bg" alt="Fondo Altímetro">
                     
                     <!-- Tambor numérico (Carrusel de centenas) -->

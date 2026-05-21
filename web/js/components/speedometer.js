@@ -51,11 +51,11 @@ function animateSpeedometer(isFromROS = false) {
     if(needle) needle.style.transform = 'rotate(' + finalAngle + 'deg)';
 
     if (typeof updateDynamicMonitor === "function") {
-        updateDynamicMonitor('speed', 'Speed', speedValue, 'status-neutral');
+        updateDynamicMonitor('gauge_vsi', 'Gauge_vsi', speedValue, 'status-neutral');
     }
 
     if (!isFromROS && typeof sendData === "function") {
-        sendData('speed', 'gauge', speedValue, '');
+        sendData('gauge_vsi', 'gauge', speedValue, '');
     }
 
     if (typeof currentTextIndex !== 'undefined' && typeof displayTexts !== 'undefined') {

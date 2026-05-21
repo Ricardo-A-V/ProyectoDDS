@@ -62,11 +62,11 @@ function animateAltimeter(isFromROS = false) {
     }
 
     if (typeof updateDynamicMonitor === "function") {
-        updateDynamicMonitor('altitude', 'Altitude', altimeterValue, 'status-neutral');
+        updateDynamicMonitor('gauge_alt', 'Gauge_alt', altimeterValue, 'status-neutral');
     }
 
     if (!isFromROS && typeof sendData === "function") {
-        sendData('altitude', 'gauge', altimeterValue, '');
+        sendData('gauge_alt', 'gauge', altimeterValue, '');
     }
 
     if (typeof currentTextIndex !== 'undefined' && typeof displayTexts !== 'undefined') {

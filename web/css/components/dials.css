@@ -8,12 +8,12 @@
     z-index: 20; /* Muy por encima de las capas de luz */
 }
 
-#dial_dim {
+#knob_dim {
     top: 374px;
     left: 99px;
 }
 
-#dial_lighting {
+#knob_lcp_bright {
     top: 195px;
     left: 514px;
 }

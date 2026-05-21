@@ -5,19 +5,19 @@
 }
 
 /* Specific positions for the yellow indicators */
-#ind_yellow_hums {
+#ind_hm_hums {
     width: 90px;
     top: 231px;
     left: 810px;
 }
 
-#ind_yellow_fdr {
+#ind_hm_fdr {
     width: 90px;
     top: 132px;
     left: 810px;
 }
 
-#ind_yellow_cvr {
+#ind_hm_cvr {
     width: 90px;
     top: 37px;
     left: 810px;

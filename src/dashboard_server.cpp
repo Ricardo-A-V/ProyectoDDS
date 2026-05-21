@@ -7,7 +7,6 @@
 #include <string>
 #include <iostream>
 #include <iomanip>
-#include <fstream>
 #include <thread>
 #include <chrono>
 
@@ -20,74 +19,6 @@ struct ElementData
 
 std::map<std::string, ElementData> ui_states;
 rclcpp::Publisher<proyecto_dds::msg::ElementState>::SharedPtr publisher_;
-
-// --- DATA PERSISTENCE ---
-void load_state()
-{
-    std::ifstream input_file("/root/ros_ws/estado.txt");
-    if (!input_file.is_open()) return;
-
-    std::string line;
-    while (std::getline(input_file, line))
-    {
-        size_t colon_pos = line.find(": ");
-        if (colon_pos != std::string::npos)
-        {
-            std::string name = line.substr(0, colon_pos);
-            std::string val_str = line.substr(colon_pos + 2);
-
-            ElementData data;
-            // Adivinamos el tipo en base al nombre o formato para restaurar correctamente
-            if (name == "messages") {
-                data.type = "display";
-                data.text_val = val_str;
-                data.int_val = 0;
-            } else {
-                // Infer type roughly based on naming convention
-                if (name.find("speed") != std::string::npos || name.find("altitude") != std::string::npos) data.type = "gauge";
-                else if (name.find("dial") != std::string::npos || name == "brightness") data.type = "dial";
-                else if (name.find("switch") != std::string::npos) data.type = "switch3";
-                else if (name.find("on_button_") != std::string::npos || name.find("lighting_red") != std::string::npos || name == "light") data.type = "toggle_button";
-                else data.type = "push_button"; // Default fallback (includes obs_ variables)
-
-                try {
-                    data.int_val = std::stoll(val_str);
-                } catch (...) {
-                    data.int_val = 0;
-                }
-            }
-            ui_states[name] = data;
-        }
-    }
-    input_file.close();
-}
-
-void save_clean_state()
-{
-    std::ofstream output_file("/root/ros_ws/estado.txt");
-
-    if (output_file.is_open())
-    {
-        for (auto const &[name, data] : ui_states)
-        {
-            output_file << name << ": ";
-            if (data.type == "display")
-            {
-                output_file << data.text_val;
-            }
-            else
-            {
-                output_file << data.int_val;
-            }
-            output_file << "\n";
-        }
-        output_file.close();
-    }
-    else
-    {
-        std::cerr << "Error: No se pudo abrir el archivo de estado." << std::endl;
-    }
-}
 
 // --- CONSOLE UI RENDERING ---
 void draw_bar(int value, char symbol)
@@ -159,6 +90,7 @@ void draw_dashboard()
         std::cout << std::endl;
     }
     std::cout << "==========================================================================" << std::endl;
+    std::cout << "\n (Monitor Local activo. Los estados persisten mientras el nodo este vivo)" << std::endl;
     std::cout << std::flush;
 }
 
@@ -209,7 +141,7 @@ void handle_request(
     data.text_val = request->text_value;
 
     // LÍMITES ESPECÍFICOS POR INSTRUMENTO
-    if (request->name == "speed")
+    if (request->name == "gauge_vsi")
     {
         // El Vertical Speed Indicator permite de -6250 a +6250
         if (data.int_val < -6250)
@@ -217,7 +149,7 @@ void handle_request(
         if (data.int_val > 6250)
             data.int_val = 6250;
     }
-    else if (request->name == "altitude")
+    else if (request->name == "gauge_alt")
     {
         // El altímetro no debería dar valores negativos en condiciones normales
         if (data.int_val < 0)
@@ -237,9 +169,8 @@ void handle_request(
     response->success = true;
     response->message = "OK";
 
-    // 4. Actualización Visual y Persistencia
+    // 4. Actualización Visual
     draw_dashboard();
-    save_clean_state();
 
     // 5. Difusión de Novedades (Broadcast)
     auto message = proyecto_dds::msg::ElementState();
@@ -260,14 +191,7 @@ int main(int argc, char **argv)
     auto service = node->create_service<proyecto_dds::srv::ControlElement>("control_ui", &handle_request);
     publisher_ = node->create_publisher<proyecto_dds::msg::ElementState>("gui_updates", 100);
 
-    // Cargar estado previo antes de dibujar por primera vez
-    load_state();
     draw_dashboard();
-    
-    // Solo guardamos (lo que pisa el archivo) si no conseguimos cargar nada y está vacío
-    if (ui_states.empty()) {
-        save_clean_state();
-    }
 
     rclcpp::spin(node);
     rclcpp::shutdown();

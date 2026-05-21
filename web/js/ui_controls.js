@@ -80,14 +80,31 @@ function updateDynamicMonitor(topic, friendlyName, textValue, cssClass) {
     var container = document.getElementById('monitor_content');
     if (!container) return;
 
-    // Crear secciones si no existen
-    var sectionEntrada = document.getElementById('monitor_section_entrada');
-    var sectionSalida = document.getElementById('monitor_section_salida');
+    // Secciones principales y sub-paneles
+    var sectionEntradaDisplay = document.getElementById('monitor_sub_entrada_display');
+    var sectionEntradaButtons = document.getElementById('monitor_sub_entrada_buttons');
+    var sectionEntradaClocks = document.getElementById('monitor_sub_entrada_clocks');
+    var sectionSalidaDisplay = document.getElementById('monitor_sub_salida_display');
+    var sectionSalidaButtons = document.getElementById('monitor_sub_salida_buttons');
 
-    if (!sectionEntrada) {
-        container.innerHTML = '<div class="monitor-section-title">Entrada</div><div id="monitor_section_entrada"></div><div class="monitor-section-title" style="margin-top: 15px;">Salida</div><div id="monitor_section_salida"></div>';
-        sectionEntrada = document.getElementById('monitor_section_entrada');
-        sectionSalida = document.getElementById('monitor_section_salida');
+    if (!sectionEntradaDisplay) {
+        container.innerHTML = `
+            <div class="monitor-section-title">Entrada - Display Panel</div>
+            <div id="monitor_sub_entrada_display"></div>
+            <div class="monitor-section-title" style="margin-top: 15px;">Entrada - Button Panel</div>
+            <div id="monitor_sub_entrada_buttons"></div>
+            <div class="monitor-section-title" style="margin-top: 15px;">Entrada - Clocks Panel</div>
+            <div id="monitor_sub_entrada_clocks"></div>
+            <div class="monitor-section-title" style="margin-top: 25px;">Salida - Display Panel</div>
+            <div id="monitor_sub_salida_display"></div>
+            <div class="monitor-section-title" style="margin-top: 15px;">Salida - Button Panel</div>
+            <div id="monitor_sub_salida_buttons"></div>
+        `;
+        sectionEntradaDisplay = document.getElementById('monitor_sub_entrada_display');
+        sectionEntradaButtons = document.getElementById('monitor_sub_entrada_buttons');
+        sectionEntradaClocks = document.getElementById('monitor_sub_entrada_clocks');
+        sectionSalidaDisplay = document.getElementById('monitor_sub_salida_display');
+        sectionSalidaButtons = document.getElementById('monitor_sub_salida_buttons');
     }
 
     var rowId = 'monitor_row_' + topic;
@@ -98,12 +115,30 @@ function updateDynamicMonitor(topic, friendlyName, textValue, cssClass) {
         row = document.createElement('div');
         row.className = 'monitor-row';
         row.id = rowId;
-        row.innerHTML = '<span>' + friendlyName + ':</span> <span id="monitor_val_' + topic + '"></span>';
+        // Forzamos el nombre a minúsculas
+        var labelName = friendlyName.toLowerCase();
+        row.innerHTML = '<span>' + labelName + ':</span> <span id="monitor_val_' + topic + '"></span>';
         
-        if (topic.startsWith('obs_') || topic === 'messages') {
-            sectionSalida.appendChild(row);
+        // --- LÓGICA DE CATEGORIZACIÓN ---
+        if (topic.startsWith('lt_')) {
+            // Salidas de iluminación
+            if (topic.includes('ind_hm_')) {
+                sectionSalidaDisplay.appendChild(row);
+            } else {
+                sectionSalidaButtons.appendChild(row);
+            }
+        } else if (topic === 'disp_hm_msg') {
+            // Salida de texto display
+            sectionSalidaDisplay.appendChild(row);
+        } else if (topic.startsWith('btn_hm_')) {
+            // Entradas de botones display
+            sectionEntradaDisplay.appendChild(row);
+        } else if (topic.startsWith('gauge_')) {
+            // Entradas de relojes
+            sectionEntradaClocks.appendChild(row);
         } else {
-            sectionEntrada.appendChild(row);
+            // Entradas de Button Panel (knob, sw, btn_sas, etc)
+            sectionEntradaButtons.appendChild(row);
         }
     }
     
@@ -213,7 +248,7 @@ async function bootSequence() {
     // Wait a bit for ROS 2 subscriptions (via rosbridge) to settle
     await new Promise(r => setTimeout(r, 500));
 
-    var components = document.querySelectorAll('.ros-component');
+    var components = document.querySelectorAll('.ros-component, .static-indicator');
     
     // 1. Register all components sequentially with a tiny delay to prevent flooding
     for (let i = 0; i < components.length; i++) {
@@ -234,13 +269,21 @@ async function bootSequence() {
             intVal = window[varName] || 0; 
         } else if (comp.hasAttribute('data-fixed')) {
             intVal = parseInt(comp.getAttribute('data-fixed'));
-        } else if (comp.id === 'display_box') {
-            textVal = comp.innerText || 'Sistema Listo';
+        } else if (topic === 'disp_hm_msg') {
+            // Capturamos el texto inicial (Helicóptero) para que aparezca en el monitor
+            var displayElem = document.querySelector('.virtual-display-text');
+            textVal = displayElem ? displayElem.innerHTML : 'Sistema Listo';
         }
         
         if (typeof sendData === "function") {
             sendData(topic, 'register_' + type, intVal, textVal);
             await new Promise(r => setTimeout(r, 20)); // 20ms stagger
+
+            // Para los elementos que tienen luz de observador, registramos también su versión 'lt_'
+            if ((topic.startsWith('btn_sas_') || topic.endsWith('_bite') || topic.startsWith('ind_hm_')) && topic !== 'btn_lcp_test') {
+                sendData('lt_' + topic, 'register_observer_light', 0, '');
+                await new Promise(r => setTimeout(r, 20)); // 20ms stagger
+            }
         }
     }
 

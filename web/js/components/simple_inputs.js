@@ -9,13 +9,13 @@ function toggleLight() {
 function sendTextMessage() {
     var txtInput = document.getElementById('txt_input');
     if(txtInput) {
-        if(typeof sendData === "function") sendData('messages', 'display', 0, txtInput.value);
+        if(typeof sendData === "function") sendData('disp_hm_msg', 'display', 0, txtInput.value);
     }
 }
 
 // --- DISPLAY TEXT ROTATION ---
 var displayTexts = [
-    "VIRTUAL COCKPIT DEMO", 
+    "VIRTUAL COCKPIT: ACTIVE", 
     "SYSTEM STATUS: ONLINE",
     function() { 
         var s = (typeof speedValue !== 'undefined' ? Math.floor(speedValue) : "0");
@@ -44,7 +44,7 @@ function cycleDisplayText(direction, silent = false) {
 
     // Enviamos el nuevo texto a ROS 2
     if (typeof sendData === "function") {
-        sendData('messages', 'display', 0, newText);
+        sendData('disp_hm_msg', 'display', 0, newText);
     }
 }
 
@@ -89,7 +89,7 @@ function getBiteButtonImage(elementId, state) {
 }
 
 function getYellowIndicatorImage(elementId) {
-    var baseName = elementId.replace("ind_yellow_", "YELLOW_").toUpperCase();
+    var baseName = elementId.replace("ind_hm_", "YELLOW_").toUpperCase();
     var light = observerLightStates[elementId] ? "_LIGHT" : "";
     return "img/" + baseName + light + ".png";
 }
@@ -99,14 +99,15 @@ function pressYellowIndicator(elementId) {
     var currentState = observerLightStates[elementId] || 0;
     var newState = currentState === 0 ? 1 : 0;
     if (typeof sendData === "function") {
-        sendData('obs_' + elementId, 'observer_light', newState, '');
+        sendData('lt_' + elementId, 'observer_light', newState, '');
     }
 }
 
 function refreshRedLightingAssets() {
     // Refresh ON buttons
-    for(var i=0; i<=9; i++) {
-        var btnId = 'btn_on_' + i;
+    var sasInds = ['btn_sas_p1', 'btn_sas_r1', 'btn_sas_y1', 'btn_sas_c1', 'btn_sas_p2', 'btn_sas_r2', 'btn_sas_y2', 'btn_sas_c2', 'btn_sas_bar', 'btn_sas_rad'];
+    for(var i=0; i<sasInds.length; i++) {
+        var btnId = sasInds[i];
         var btn = document.getElementById(btnId);
         if(btn) {
             var state = toggleOnButtonStates[btnId] || 0;
@@ -114,15 +115,16 @@ function refreshRedLightingAssets() {
         }
     }
     // Refresh BITE buttons
-    for(var i=0; i<=2; i++) {
-        var btnId = 'btn_bite_' + i;
+    var biteInds = ['btn_ase_bite', 'btn_sys1_bite', 'btn_sys2_bite'];
+    for(var i=0; i<biteInds.length; i++) {
+        var btnId = biteInds[i];
         var btn = document.getElementById(btnId);
         if(btn) {
             btn.src = getBiteButtonImage(btnId, 0); 
         }
     }
     // Refresh Yellow Indicators
-    var yellowInds = ['ind_yellow_hums', 'ind_yellow_fdr', 'ind_yellow_cvr'];
+    var yellowInds = ['ind_hm_hums', 'ind_hm_fdr', 'ind_hm_cvr'];
     for(var i=0; i<yellowInds.length; i++) {
         var indId = yellowInds[i];
         var ind = document.getElementById(indId);
@@ -158,7 +160,7 @@ function pressOnButton(elementId, topic, isPressed) {
             // Observador envía la señal de iluminación para que todos (incluido el editor) la vean
             var newState = observerLightStates[elementId] ? 0 : 1;
             if (typeof sendData === "function") {
-                sendData('obs_' + elementId, 'observer_light', newState, '');
+                sendData('lt_' + elementId, 'observer_light', newState, '');
             }
         }
         return; // No enviar datos de pulsación real a ROS
@@ -188,7 +190,7 @@ function toggleOnButton(elementId, topic) {
         if (!isRedLightingActive) {
             var newState = observerLightStates[elementId] ? 0 : 1;
             if (typeof sendData === "function") {
-                sendData('obs_' + elementId, 'observer_light', newState, '');
+                sendData('lt_' + elementId, 'observer_light', newState, '');
             }
         }
         return;
@@ -263,7 +265,7 @@ function pressBiteButton(event, elementId, topic, isPressed) {
             var flag = isTopHalf ? 1 : 2;
             var newState = currentState ^ flag;
             if (typeof sendData === "function") {
-                sendData('obs_' + elementId, 'observer_light', newState, '');
+                sendData('lt_' + elementId, 'observer_light', newState, '');
             }
         }
         return;
