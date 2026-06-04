@@ -36,15 +36,10 @@ docker run -it --rm -p 9090:9090 ricardoav/proyecto_dds:v11
 Utiliza esta opción si tienes el código en tu ordenador (en la carpeta `C:\dev\mi_workspace_ros`) y quieres modificarlo y compilarlo sin crear imágenes nuevas.
 
 **1. Acceder a Docker:**
-Ejecuta este comando exacto en PowerShell:
+Ejecuta este comando en PowerShell, reemplazando `<RUTA_ABSOLUTA_A_TU_WORKSPACE>` con la ruta completa a la carpeta de tu proyecto (por ejemplo, `C:\ruta\a\mi_workspace_ros`):
 
 ```powershell
-docker run -it --rm -p 9090:9090 -v C:\dev\mi_workspace_ros:/root/ros_ws osrf/ros:humble-desktop
-
-```
-
-```powershell
-docker run -it --rm -p 9090:9090 -v C:\Users\MSI\Desktop\Archivos\Uni\Cuarto\Indra\mi_workspace_ros:/root/ros_ws osrf/ros:humble-desktop
+docker run -it --rm -p 9090:9090 -v <RUTA_ABSOLUTA_A_TU_WORKSPACE>:/root/ros_ws osrf/ros:humble-desktop
 ```
 
 **2. Instalar dependencias (¡Obligatorio!):**
